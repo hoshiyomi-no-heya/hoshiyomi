@@ -1,5 +1,1782 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
-<head><meta charset="utf-8"><title>hoshiyomi</title></head>
-<body><h1>hoshiyomi</h1></body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>星よみ 詳細版サイト</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        --bg: #0a0714;
+        --bg-deep: #05040c;
+        --surface: #171129;
+        --surface-2: #1f1838;
+        --ink: #f4efe3;
+        --ink-soft: #c6bbdd;
+        --ink-faint: #978bb8;
+        --line: #453a6e;
+        --gold-line: rgba(216, 180, 90, .45);
+        --indigo: #b7a3f2;
+        --indigo-deep: #2c1e5c;
+        --violet: #a586f0;
+        --gold: #d8b45a;
+        --gold-bright: #eec96f;
+        --gold-deep: #a97b12;
+        --gold-soft: #2e2510;
+        --rose: #e58aa5;
+        --good: #7fcba6;
+        --warn: #e58aa5;
+        --lock-bg: #1c1533;
+        --shadow: 0 10px 30px rgba(0, 0, 0, .5);
+        --radius: 18px;
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        * { animation: none !important; transition: none !important; }
+      }
+      body {
+        margin: 0;
+        background: radial-gradient(1100px 520px at 50% -120px, #2a1a52 0%, rgba(42, 26, 82, 0) 62%), var(--bg);
+        color: var(--ink);
+        font-family: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+        font-size: 16px;
+        line-height: 1.75;
+        -webkit-font-smoothing: antialiased;
+      }
+      .serif { font-family: "Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", serif; }
+
+      /* ---------- hero ---------- */
+      .hero {
+        position: relative;
+        overflow: hidden;
+        background:
+          radial-gradient(ellipse 85% 62% at 50% -8%, rgba(109, 79, 194, .5) 0%, rgba(109, 79, 194, 0) 62%),
+          linear-gradient(180deg, #0d0a1c 0%, #070512 78%, #05040c 100%);
+        color: #f2edfd;
+        padding: 40px 20px 42px;
+        text-align: center;
+        border-bottom: 1px solid var(--gold-line);
+      }
+      .crest { width: 96px; height: 96px; margin: 0 auto 14px; filter: drop-shadow(0 0 14px rgba(238, 201, 111, .35)); }
+      .crest svg { display: block; width: 100%; height: 100%; }
+      .hero .stars { position: absolute; inset: 0; pointer-events: none; }
+      .hero .stars i {
+        position: absolute; border-radius: 50%; background: #fff;
+        animation: twinkle 3.4s ease-in-out infinite;
+      }
+      @keyframes twinkle { 0%,100% { opacity: .25; } 50% { opacity: .95; } }
+      .hero .moon {
+        position: absolute; top: 22px; right: 22px; width: 44px; height: 44px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 35%, #fdf6d8, #ecd27c 70%, #d9b84a);
+        box-shadow: 0 0 26px rgba(238, 201, 111, .55);
+      }
+      .hero-brand { font-size: .82rem; letter-spacing: .35em; color: var(--gold-bright); margin: 0 0 10px; }
+      .hero h1 {
+        font-family: "Shippori Mincho B1", serif;
+        font-size: clamp(1.7rem, 6.4vw, 2.5rem);
+        font-weight: 800; line-height: 1.35; margin: 0 0 12px;
+      }
+      .hero h1 .accent { color: var(--gold-bright); }
+      .hero p.lead { margin: 0 auto; max-width: 34em; font-size: .95rem; color: #e3dbfa; }
+      .hero .chips { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+      .hero .chips span {
+        font-size: .78rem; border: 1px solid rgba(255,255,255,.35); border-radius: 999px;
+        padding: 4px 12px; color: #efeaff; background: rgba(255,255,255,.06);
+      }
+
+      .wrap { max-width: 680px; margin: 0 auto; padding: 0 16px; }
+
+      /* ---------- fortune chooser (2つの占いの案内) ---------- */
+      .fortune-nav {
+        margin-top: 22px; padding: 18px 16px 16px; text-align: center;
+        border: 1px dashed var(--gold-line); border-radius: var(--radius);
+        background: rgba(23, 17, 41, .55);
+      }
+      .fortune-nav-title { font-family: "Shippori Mincho B1", serif; font-weight: 800; font-size: 1.08rem; margin: 0 0 4px; color: var(--gold-bright); }
+      .fortune-nav-lead { font-size: .86rem; color: var(--ink-soft); margin: 0 0 14px; line-height: 1.65; }
+      .fortune-nav-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+      @media (min-width: 560px) { .fortune-nav-grid { grid-template-columns: 1fr 1fr; } }
+      .fortune-nav-item {
+        display: block; text-decoration: none; color: var(--ink); text-align: left;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 13px 14px;
+      }
+      .fortune-nav-item:active { border-color: var(--gold-bright); }
+      .fni-no { display: inline-block; font-size: .7rem; font-weight: 700; letter-spacing: .14em; color: #241a05; background: linear-gradient(135deg, var(--gold-bright), var(--gold-deep)); border-radius: 999px; padding: 2px 10px; margin-bottom: 7px; }
+      .fni-name { display: block; font-family: "Shippori Mincho B1", serif; font-weight: 800; font-size: 1rem; line-height: 1.4; }
+      .fni-desc { display: block; font-size: .82rem; color: var(--ink-soft); margin-top: 2px; line-height: 1.55; }
+      .fni-go { display: block; font-size: .8rem; font-weight: 700; color: var(--gold-bright); margin-top: 8px; }
+
+      .card-kicker { display: flex; align-items: center; gap: 8px; font-size: .78rem; font-weight: 700; color: var(--ink-soft); margin: 0 0 8px; letter-spacing: .04em; }
+      .card-kicker span { flex: none; font-size: .7rem; letter-spacing: .12em; color: #241a05; background: linear-gradient(135deg, var(--gold-bright), var(--gold-deep)); border-radius: 999px; padding: 3px 10px; }
+      form.card { scroll-margin-top: 14px; }
+
+      /* ---------- divider between the two fortunes ---------- */
+      .section-divider { margin: 52px 6px 6px; text-align: center; }
+      .divider-line { display: flex; align-items: center; gap: 12px; color: var(--gold-bright); margin-bottom: 16px; }
+      .divider-line::before, .divider-line::after { content: ""; flex: 1; height: 1px; background: var(--gold-line); }
+      .divider-line span { font-size: 1rem; line-height: 1; }
+      .divider-eyebrow { font-size: .72rem; font-weight: 700; letter-spacing: .22em; color: var(--gold); margin: 0 0 6px; }
+      .divider-title { font-family: "Shippori Mincho B1", serif; font-weight: 800; font-size: 1.3rem; margin: 0 0 8px; }
+      .divider-text { font-size: .88rem; color: var(--ink-soft); margin: 0 auto; max-width: 32em; line-height: 1.75; }
+      .divider-text strong { color: var(--ink); }
+      .divider-next { margin: 14px 0 0; font-size: .82rem; font-weight: 700; color: var(--gold-bright); letter-spacing: .08em; }
+
+      /* ---------- top notice ---------- */
+      .top-notice {
+        position: relative; z-index: 3; margin-top: -22px;
+        background: linear-gradient(135deg, #17102e, #241547); color: #f2edfd;
+        border: 1px solid rgba(238, 201, 111, .55); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 14px 18px; text-align: center;
+        font-size: .92rem; font-weight: 700; line-height: 1.7;
+      }
+      .top-notice .tn-mark { color: var(--gold-bright); letter-spacing: .2em; font-size: .72rem; display: block; font-weight: 700; margin-bottom: 2px; }
+
+      /* ---------- form ---------- */
+      .card {
+        background: var(--surface); border: 1px solid var(--gold-line); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 22px 18px; margin-top: 18px; position: relative; z-index: 2;
+      }
+      select {
+        width: 100%; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface-2);
+        color: var(--ink); font: inherit; font-size: 1rem; padding: 10px 12px;
+      }
+      select:focus { outline: 2px solid var(--violet); outline-offset: 1px; border-color: var(--violet); }
+
+      /* ---------- 2027 fortune ---------- */
+      .f27-result { display: none; margin-top: 20px; border-top: 1px dashed var(--line); padding-top: 20px; }
+      .f27-result.show { display: block; }
+      .f27-rankbox {
+        background: linear-gradient(155deg, #120c26, #241547); color: #f2edfd; border: 1px solid var(--gold-line); border-radius: 14px;
+        padding: 22px 18px; text-align: center;
+      }
+      .f27-rankbox .f27-for { font-size: .85rem; color: #cdbffa; margin: 0 0 4px; letter-spacing: .08em; }
+      .f27-rank {
+        font-family: "Shippori Mincho B1", serif; font-weight: 800; line-height: 1.2;
+        font-size: clamp(3rem, 14vw, 4.2rem); color: var(--gold-bright); margin: 2px 0 6px;
+      }
+      .f27-rankbox .f27-base { font-size: .82rem; color: #d9ccff; margin: 0; }
+      .f27-items { display: grid; gap: 12px; margin-top: 16px; }
+      .f27-item { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+      .f27-item .k { font-size: .75rem; font-weight: 700; color: var(--gold); letter-spacing: .12em; display: block; margin-bottom: 2px; }
+      .f27-item .v { font-weight: 700; font-size: 1.02rem; }
+      .f27-item p { margin: 0; font-size: .92rem; }
+      .f27-paid {
+        margin-top: 16px; border: 1.5px dashed var(--gold-bright); border-radius: 12px;
+        background: var(--gold-soft); padding: 16px; text-align: center;
+      }
+      .f27-paid h4 { font-family: "Shippori Mincho B1", serif; font-size: 1.05rem; margin: 0 0 4px; }
+      .f27-paid p { font-size: .86rem; color: var(--ink-soft); margin: 0; }
+      .f27-paid .soon {
+        display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .15em;
+        background: linear-gradient(135deg, var(--gold-bright), var(--gold-deep)); color: #241a05; border-radius: 999px; padding: 3px 12px; margin-bottom: 8px;
+      }
+      .card h2 { font-family: "Shippori Mincho B1", serif; font-size: 1.25rem; margin: 0 0 4px; }
+      .card .sub { color: var(--ink-soft); font-size: .85rem; margin: 0 0 18px; }
+      .scope-box {
+        background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px;
+        padding: 12px 14px; display: grid; gap: 10px; margin: -6px 0 20px;
+      }
+      .scope-row { display: flex; gap: 10px; align-items: flex-start; }
+      .scope-row .free-tag, .scope-row .paid-tag { flex: none; margin-top: 3px; }
+      .scope-row p { margin: 0; font-size: .88rem; line-height: 1.65; }
+      .f27-free-end { text-align: center; color: var(--ink-faint); font-size: .8rem; margin: 18px 0 0; letter-spacing: .06em; }
+      fieldset { border: 0; margin: 0 0 20px; padding: 0; }
+      legend, .flabel { font-weight: 700; font-size: .92rem; margin-bottom: 8px; display: block; }
+      .req { color: var(--rose); font-size: .72rem; font-weight: 700; margin-left: 6px; vertical-align: 2px; }
+      .opt { color: var(--ink-faint); font-size: .72rem; margin-left: 6px; }
+      input[type="text"], input[type="date"] {
+        width: 100%; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface-2);
+        color: var(--ink); font: inherit; font-size: 1rem; padding: 10px 12px;
+      }
+      input[type="text"]:focus, input[type="date"]:focus { outline: 2px solid var(--violet); outline-offset: 1px; border-color: var(--violet); }
+      .grid2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+      @media (min-width: 560px) { .grid2 { grid-template-columns: 1fr 1fr; } }
+      .hint { font-size: .78rem; color: var(--ink-faint); margin-top: 5px; }
+      .zodiac-auto { font-size: .85rem; color: var(--indigo); font-weight: 700; margin-top: 5px; min-height: 1.4em; }
+
+      .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+      .pills label { position: relative; cursor: pointer; }
+      .pills input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+      .pills .pill {
+        display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
+        padding: 8px 18px; border: 1.5px solid var(--line); border-radius: 999px;
+        background: var(--surface-2); font-weight: 700; font-size: .95rem; transition: all .15s;
+      }
+      .pills input:checked + .pill { background: linear-gradient(135deg, var(--gold-bright), var(--gold-deep)); border-color: var(--gold-deep); color: #241a05; }
+      .pills input:focus-visible + .pill { outline: 2px solid var(--violet); outline-offset: 2px; }
+
+      .tone-list { display: grid; gap: 8px; }
+      .tone-list label { position: relative; cursor: pointer; display: block; }
+      .tone-list input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+      .tone-item {
+        border: 1.5px solid var(--line); border-radius: 14px; padding: 10px 14px; background: var(--surface-2);
+        display: flex; gap: 10px; align-items: baseline; transition: all .15s;
+      }
+      .tone-item b { font-size: .98rem; white-space: nowrap; }
+      .tone-item small { color: var(--ink-soft); font-size: .8rem; line-height: 1.5; }
+      .tone-list input:checked + .tone-item { border-color: var(--gold-bright); background: var(--gold-soft); }
+      .tone-list input:focus-visible + .tone-item { outline: 2px solid var(--violet); outline-offset: 2px; }
+
+      .partner-box {
+        border: 1.5px dashed var(--line); border-radius: 14px; padding: 16px 14px 4px; margin-top: 4px;
+        background: var(--surface-2);
+      }
+      .partner-box .ptitle { font-weight: 700; font-size: .9rem; margin: 0 0 12px; color: var(--indigo); }
+
+      .error {
+        display: none; background: #33141f; color: #f2b7c8; border: 1px solid #6e2a3f;
+        border-radius: 12px; padding: 10px 14px; font-size: .88rem; margin-bottom: 16px;
+      }
+      .error.show { display: block; }
+
+      .submit-btn {
+        width: 100%; border: 0; cursor: pointer; border-radius: 14px; padding: 16px;
+        background: linear-gradient(135deg, #f2d67c, var(--gold-bright) 45%, var(--gold-deep)); color: #241a05;
+        font-family: "Shippori Mincho B1", serif; font-size: 1.15rem; font-weight: 800; letter-spacing: .12em;
+        box-shadow: 0 8px 20px rgba(169, 123, 18, .4); transition: transform .12s, filter .12s;
+      }
+      .submit-btn:hover { filter: brightness(1.12); }
+      .submit-btn:active { transform: scale(.985); }
+      .privacy-note { text-align: center; font-size: .76rem; color: var(--ink-faint); margin: 10px 0 0; }
+
+      /* ---------- result ---------- */
+      #result { display: none; margin-top: 28px; }
+      #result.show { display: block; }
+      .result-head {
+        background: linear-gradient(155deg, #120c26, #241547); color: #f2edfd; border: 1px solid var(--gold-line); border-radius: var(--radius);
+        padding: 24px 20px; text-align: center; position: relative; overflow: hidden;
+      }
+      .result-head .for { font-size: .82rem; letter-spacing: .25em; color: #cdbffa; margin: 0 0 6px; }
+      .result-head h2 { font-family: "Shippori Mincho B1", serif; font-size: 1.5rem; margin: 0 0 4px; line-height: 1.4; }
+      .result-head .type-line { font-size: 1rem; color: #e9e2ff; margin: 0; }
+      .result-head .type-line b { color: var(--gold-bright); font-size: 1.12rem; }
+      .verdict {
+        margin: 16px auto 0; max-width: 32em; background: rgba(255,255,255,.08);
+        border: 1px solid rgba(255,255,255,.22); border-radius: 12px; padding: 12px 16px;
+        font-family: "Shippori Mincho B1", serif; font-size: 1.02rem; line-height: 1.7;
+      }
+      .score-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 16px; }
+      .score-chip {
+        background: var(--surface); color: var(--ink); border-radius: 12px; padding: 8px 14px; min-width: 104px;
+      }
+      .score-chip .k { font-size: .72rem; color: var(--ink-faint); display: block; }
+      .score-chip .v { font-family: "Shippori Mincho B1", serif; font-weight: 800; font-size: 1.25rem; color: var(--gold-bright); }
+      .score-chip .v small { font-size: .75rem; color: var(--ink-soft); }
+
+      .section {
+        background: var(--surface); border: 1px solid var(--gold-line); border-radius: var(--radius);
+        padding: 20px 18px; margin-top: 16px; box-shadow: var(--shadow);
+      }
+      .section h3 {
+        font-family: "Shippori Mincho B1", serif; font-size: 1.12rem; margin: 0 0 10px;
+        display: flex; align-items: center; gap: 10px;
+      }
+      .section h3 .no {
+        flex: none; width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+        background: linear-gradient(135deg, var(--gold-bright), var(--gold-deep)); color: #241a05; font-size: .85rem; font-family: "Zen Kaku Gothic New", sans-serif; font-weight: 700;
+      }
+      .section p { margin: 0 0 10px; }
+      .section p:last-child { margin-bottom: 0; }
+      .section .harsh-box {
+        border-radius: 12px; padding: 14px 16px; margin: 12px 0;
+        background: #2c1620; border: 1px solid #5c2a3c;
+      }
+      .section .harsh-box .hb-title { font-weight: 700; color: var(--warn); font-size: .88rem; margin-bottom: 4px; }
+      .section .rx-box {
+        border-radius: 12px; padding: 14px 16px; margin: 12px 0 4px;
+        background: #12271d; border: 1px solid #28503c;
+      }
+      .section .rx-box .rx-title { font-weight: 700; color: var(--good); font-size: .88rem; margin-bottom: 4px; }
+      .section .rx-box ol { margin: 6px 0 0; padding-left: 1.3em; }
+      .section .rx-box li { margin-bottom: 4px; }
+      .meter { height: 10px; border-radius: 999px; background: var(--lock-bg); overflow: hidden; margin: 6px 0 2px; }
+      .meter i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--violet), var(--gold-bright)); }
+      .meter-label { display: flex; justify-content: space-between; font-size: .8rem; color: var(--ink-soft); }
+
+      .free-tag, .paid-tag {
+        font-size: .7rem; font-weight: 700; border-radius: 999px; padding: 2px 10px; letter-spacing: .08em;
+      }
+      .free-tag { background: #173527; color: #8fd6b2; }
+      .paid-tag { background: var(--gold-soft); color: var(--gold); }
+
+      /* ---------- locked ---------- */
+      .locked { position: relative; overflow: hidden; }
+      .locked .blur-body { filter: blur(5px); user-select: none; pointer-events: none; opacity: .75; }
+      .lock-veil {
+        position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        text-align: center; padding: 24px 18px; background: linear-gradient(180deg, transparent 0%, var(--lock-bg) 45%);
+      }
+      .lock-veil .lock-icon { width: 44px; height: 44px; color: var(--gold-bright); margin-bottom: 6px; }
+      .lock-veil h4 { font-family: "Shippori Mincho B1", serif; font-size: 1.15rem; margin: 0 0 6px; }
+      .lock-veil p { font-size: .86rem; color: var(--ink-soft); margin: 0 0 6px; max-width: 30em; }
+      .price { font-family: "Shippori Mincho B1", serif; font-size: 1.7rem; font-weight: 800; color: var(--gold-bright); }
+      .price small { font-size: .8rem; color: var(--ink-soft); font-family: "Zen Kaku Gothic New", sans-serif; font-weight: 400; }
+      .paid-includes { text-align: left; font-size: .85rem; margin: 10px auto 14px; max-width: 26em; }
+      .paid-includes li { margin-bottom: 3px; }
+      .paid-btn {
+        border: 0; border-radius: 999px; padding: 13px 34px; min-height: 48px; cursor: pointer;
+        background: linear-gradient(135deg, #f2d67c, var(--gold-bright) 45%, var(--gold-deep)); color: #241a05;
+        font-weight: 700; font-size: 1rem; box-shadow: 0 6px 16px rgba(169,123,18,.35);
+        display: inline-flex; align-items: center; justify-content: center; text-decoration: none; text-align: center;
+      }
+      a.paid-btn:hover { filter: brightness(1.08); }
+      .paid-btn:disabled { opacity: .85; cursor: default; }
+      .paid-note { font-size: .75rem; color: var(--ink-faint); }
+
+      /* ---------- purchase flow ---------- */
+      .flow-steps { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 4px; padding: 0; }
+      .flow-steps li {
+        display: inline-flex; align-items: center; gap: 7px; font-size: .8rem; font-weight: 700;
+        color: var(--ink-faint); background: var(--surface-2); border: 1px solid var(--line);
+        border-radius: 999px; padding: 5px 13px 5px 6px;
+      }
+      .flow-steps .fs-no {
+        width: 22px; height: 22px; border-radius: 50%; background: var(--lock-bg); color: var(--ink-soft);
+        display: inline-flex; align-items: center; justify-content: center; font-size: .75rem; flex: none;
+      }
+      .flow-steps li.current { color: var(--gold-bright); border-color: var(--gold-bright); background: var(--gold-soft); }
+      .flow-steps li.current .fs-no { background: linear-gradient(135deg, var(--gold-bright), var(--gold-deep)); color: #241a05; }
+      .flow-block { border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-top: 14px; background: var(--surface-2); }
+      .flow-block h4 { margin: 0 0 12px; font-size: 1rem; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .flow-block.is-waiting { opacity: .82; }
+      .step-badge {
+        font-size: .68rem; font-weight: 700; letter-spacing: .12em; background: linear-gradient(135deg, var(--gold-bright), var(--gold-deep)); color: #241a05;
+        border-radius: 6px; padding: 3px 9px; flex: none;
+      }
+      .confirm-list { margin: 0; }
+      .confirm-list > div { display: flex; gap: 12px; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: .92rem; }
+      .confirm-list > div:last-child { border-bottom: 0; padding-bottom: 2px; }
+      .confirm-list dt { flex: 0 0 6.2em; color: var(--ink-soft); font-weight: 700; font-size: .85rem; padding-top: 2px; }
+      .confirm-list dd { margin: 0; font-weight: 700; }
+      .confirm-list dd.amount { font-family: "Shippori Mincho B1", serif; font-size: 1.15rem; color: var(--gold-bright); }
+      .confirm-list dd.amount small { font-size: .75rem; color: var(--ink-soft); font-family: "Zen Kaku Gothic New", sans-serif; font-weight: 400; margin-left: 4px; }
+      .buy-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+      .soon-badge {
+        font-size: .75rem; font-weight: 700; letter-spacing: .15em; background: linear-gradient(135deg, var(--gold-bright), var(--gold-deep)); color: #241a05;
+        border-radius: 999px; padding: 5px 14px;
+      }
+      .stripe-mock { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 10px; margin-bottom: 10px; }
+      .stripe-mock label { font-size: .75rem; font-weight: 700; color: var(--ink-soft); display: block; margin-bottom: 4px; }
+      .stripe-mock input:disabled { background: var(--lock-bg); color: var(--ink-faint); cursor: not-allowed; }
+      .stripe-mock .sm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .stripe-mock .sm-brand { font-size: .72rem; color: var(--ink-faint); text-align: right; margin: 0; }
+      .chapter-list { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; }
+      .chapter-list li {
+        display: flex; justify-content: space-between; align-items: center; gap: 10px;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 9px 13px; font-size: .9rem;
+      }
+      .chapter-list .ch-lock {
+        flex: none; font-size: .7rem; font-weight: 700; color: var(--gold); background: var(--gold-soft);
+        border-radius: 999px; padding: 2px 10px; letter-spacing: .06em;
+      }
+
+      /* ---------- 2027 fortune: paid flow (compact) ---------- */
+      .f27-flow { list-style: none; margin: 12px auto; padding: 0; max-width: 27em; display: grid; gap: 7px; text-align: left; font-size: .87rem; }
+      .f27-flow li { display: flex; gap: 9px; align-items: flex-start; }
+      .f27-flow .n {
+        flex: none; width: 20px; height: 20px; border-radius: 50%; background: linear-gradient(135deg, var(--gold-bright), var(--gold-deep)); color: #241a05;
+        font-size: .7rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; margin-top: 3px;
+      }
+      .f27-paid .paid-btn { margin: 4px 0 8px; }
+
+      /* ---------- paid chapters (unlocked) ---------- */
+      .paid-chapter { border-top: 1px dashed var(--line); padding: 14px 0 4px; margin-top: 14px; }
+      .paid-chapter h4 { font-family: "Shippori Mincho B1", serif; font-size: 1.02rem; margin: 0 0 6px; color: var(--gold-bright); }
+      .paid-chapter p { margin: 0 0 8px; font-size: .94rem; }
+      .paid-chapter ul { margin: 4px 0 8px; padding-left: 1.3em; }
+      .paid-chapter li { margin-bottom: 3px; font-size: .94rem; }
+
+      /* ---------- save / re-read ---------- */
+      .reread-box {
+        margin-top: 14px; text-align: left; background: var(--surface-2);
+        border: 1px solid var(--line); border-radius: 12px; padding: 13px 15px;
+      }
+      .reread-box .rb-title { font-weight: 700; font-size: .9rem; color: var(--gold-bright); margin: 0 0 6px; }
+      .reread-box p, .reread-box li { font-size: .85rem; color: var(--ink-soft); line-height: 1.7; }
+      .reread-box p { margin: 0 0 6px; }
+      .reread-box p:last-child { margin-bottom: 0; }
+      .reread-box ol { margin: 4px 0 8px; padding-left: 1.35em; }
+      .reread-box li { margin-bottom: 3px; }
+      .reread-box strong { color: var(--ink); }
+      .save-box {
+        margin-top: 16px; text-align: left; background: var(--surface-2);
+        border: 1.5px solid var(--gold-bright); border-radius: 12px; padding: 16px;
+      }
+      .save-box h4 { font-family: "Shippori Mincho B1", serif; font-size: 1.02rem; margin: 0 0 6px; color: var(--gold-bright); }
+      .save-box p { font-size: .86rem; color: var(--ink-soft); margin: 0 0 10px; line-height: 1.7; }
+      .save-box p:last-child { margin-bottom: 0; }
+      .save-btn {
+        border: 0; border-radius: 999px; padding: 12px 26px; min-height: 48px; cursor: pointer;
+        background: linear-gradient(135deg, #f2d67c, var(--gold-bright) 45%, var(--gold-deep)); color: #241a05;
+        font-weight: 700; font-size: .95rem; box-shadow: 0 6px 16px rgba(169,123,18,.35);
+        display: inline-flex; align-items: center; justify-content: center; width: 100%;
+      }
+      .save-btn:active { transform: scale(.985); }
+      .save-done { font-size: .82rem; color: var(--good); font-weight: 700; margin: 8px 0 0; display: none; }
+      .save-done.show { display: block; }
+      .device-note { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; font-size: .82rem; color: var(--ink-soft); }
+      .device-note li b { color: var(--ink); }
+      .inapp-note { font-size: .82rem; color: var(--ink-soft); margin: 10px 0 0; line-height: 1.7; }
+      .inapp-note.strong {
+        color: #f2b7c8; background: #33141f; border: 1px solid #6e2a3f; border-radius: 10px; padding: 10px 12px; font-weight: 700;
+      }
+      .paid-banner {
+        margin-top: 18px; border-radius: var(--radius); padding: 16px 18px; text-align: center;
+        background: linear-gradient(135deg, #f2d67c, var(--gold-bright) 45%, var(--gold-deep)); color: #241a05;
+        box-shadow: var(--shadow); font-size: .92rem; line-height: 1.7;
+      }
+      .paid-banner strong { display: block; font-family: "Shippori Mincho B1", serif; font-size: 1.12rem; margin-bottom: 2px; }
+      .paid-banner[hidden] { display: none; }
+      @media print {
+        .hero, .fortune-nav, .save-btn, .again-btn, .paid-btn { display: none !important; }
+        body { background: #fff; color: #111; }
+        .card, .section, .f27-rankbox, .result-head { box-shadow: none; break-inside: avoid; }
+      }
+
+      .again-btn {
+        display: block; margin: 22px auto 0; background: none; border: 1.5px solid var(--line); color: var(--ink-soft);
+        border-radius: 999px; padding: 10px 26px; min-height: 44px; font: inherit; font-size: .9rem; cursor: pointer;
+      }
+
+      .legal-list { margin: 0; }
+      .legal-list > div { display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: .92rem; }
+      .legal-list > div:last-child { border-bottom: 0; padding-bottom: 2px; }
+      .legal-list dt { flex: 0 0 9.5em; color: var(--ink-soft); font-weight: 700; font-size: .85rem; padding-top: 2px; }
+      .legal-list dd { margin: 0; }
+      @media (max-width: 559px) {
+        .legal-list > div { flex-direction: column; gap: 2px; }
+        .legal-list dt { flex: none; }
+      }
+      footer { max-width: 680px; margin: 34px auto 0; padding: 0 16px 30px; color: var(--ink-faint); font-size: .76rem; line-height: 1.7; }
+      footer .brandline { font-family: "Shippori Mincho B1", serif; color: var(--ink-soft); font-size: .85rem; margin-bottom: 6px; }
+      footer a { color: var(--indigo); font-weight: 700; }
+      .legal-link { font-size: .82rem; font-weight: 700; color: var(--indigo); text-decoration: underline; text-underline-offset: 3px; }
+    </style>
+  </head>
+  <body>
+    <header class="hero">
+      <div class="stars" id="stars" aria-hidden="true"></div>
+      <div class="moon" aria-hidden="true"></div>
+      <div class="crest" aria-hidden="true">
+        <svg viewBox="0 0 120 120" role="presentation">
+          <defs>
+            <linearGradient id="crestGold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#f7e08a" />
+              <stop offset=".55" stop-color="#d8ab3a" />
+              <stop offset="1" stop-color="#eec96f" />
+            </linearGradient>
+            <mask id="crestMoonCut">
+              <rect x="0" y="0" width="120" height="120" fill="black" />
+              <circle cx="60" cy="60" r="26" fill="white" />
+              <circle cx="71" cy="53" r="21" fill="black" />
+            </mask>
+          </defs>
+          <circle cx="60" cy="60" r="55" fill="none" stroke="url(#crestGold)" stroke-width="2.5" />
+          <circle cx="60" cy="60" r="44" fill="none" stroke="url(#crestGold)" stroke-width="1" opacity=".85" />
+          <g stroke="url(#crestGold)" stroke-width="1.6">
+            <line x1="105.5" y1="60" x2="113.5" y2="60" />
+            <line x1="99.4" y1="82.8" x2="106.3" y2="86.8" />
+            <line x1="82.8" y1="99.4" x2="86.8" y2="106.3" />
+            <line x1="60" y1="105.5" x2="60" y2="113.5" />
+            <line x1="37.2" y1="99.4" x2="33.2" y2="106.3" />
+            <line x1="20.6" y1="82.8" x2="13.7" y2="86.8" />
+            <line x1="14.5" y1="60" x2="6.5" y2="60" />
+            <line x1="20.6" y1="37.2" x2="13.7" y2="33.2" />
+            <line x1="37.2" y1="20.6" x2="33.2" y2="13.7" />
+            <line x1="60" y1="14.5" x2="60" y2="6.5" />
+            <line x1="82.8" y1="20.6" x2="86.8" y2="13.7" />
+            <line x1="99.4" y1="37.2" x2="106.3" y2="33.2" />
+          </g>
+          <circle cx="60" cy="60" r="26" fill="url(#crestGold)" mask="url(#crestMoonCut)" />
+          <path d="M78 33 L80.2 39.8 L87 42 L80.2 44.2 L78 51 L75.8 44.2 L69 42 L75.8 39.8 Z" fill="url(#crestGold)" />
+          <circle cx="34" cy="42" r="1.7" fill="#eec96f" />
+          <circle cx="90" cy="86" r="1.5" fill="#eec96f" />
+          <circle cx="30" cy="82" r="1.3" fill="#eec96f" />
+        </svg>
+      </div>
+      <p class="hero-brand">星よみの部屋</p>
+      <h1>あなたの星が語る、<br /><span class="accent">詳細版</span></h1>
+      <p class="lead">星座×血液型の48タイプに、誕生日（月と日）と選んだテーマを重ねて、あなただけの鑑定文をお作りします。良いことばかりは言いません。耳の痛いことも、ちゃんと伝えます。</p>
+      <div class="chips">
+        <span>星座 × 血液型 48タイプ</span>
+        <span>誕生日（月日）で補正</span>
+        <span>言葉の強さが選べる</span>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <nav class="fortune-nav" aria-label="占いの選び方">
+        <p class="fortune-nav-title">このページには、占いが2つあります</p>
+        <p class="fortune-nav-lead">下に2つ並んでいますが、内容の違う別の占いです。<br />見たい方を選んで、そのまま下へ進んでください。</p>
+        <div class="fortune-nav-grid">
+          <a class="fortune-nav-item" href="#form27">
+            <span class="fni-no">占い 1</span>
+            <span class="fni-name">2027年の運勢</span>
+            <span class="fni-desc">来年1年のランクと、時期ごとの流れを見る占い</span>
+            <span class="fni-go">↓ 占い1へ進む</span>
+          </a>
+          <a class="fortune-nav-item" href="#form">
+            <span class="fni-no">占い 2</span>
+            <span class="fni-name">テーマ別・深掘り鑑定</span>
+            <span class="fni-desc">恋愛・仕事・金運・相性からテーマを選んで占う鑑定</span>
+            <span class="fni-go">↓ 占い2へ進む</span>
+          </a>
+        </div>
+      </nav>
+
+      <div class="paid-banner" id="paidBanner" hidden>
+        <strong>決済が完了しました</strong>
+        <span id="paidBannerText">有料分が開いています。購入時と同じ誕生日・血液型を入力すると、鑑定文が表示され、ファイルでダウンロードできます。</span>
+      </div>
+
+      <form class="card" id="form27" novalidate>
+        <p class="card-kicker"><span>占い 1 / 2</span>2027年・1年分の運勢</p>
+        <h2>2027年の運勢・詳細版</h2>
+        <p class="sub">誕生日（月と日）と血液型だけで占います。星座だけの結果と違い、誕生日まで入れることで、星座の境目や誕生日の数字によってランクが変わる場合があります。入力と、無料分の表示に料金はかかりません。</p>
+        <div class="scope-box" aria-label="無料と有料の範囲">
+          <div class="scope-row"><span class="free-tag">無料</span><p>2027年のランク、鍵のテーマ、追い風になるもの、気をつけたい時期、「なぜこの結果か」の途中まで</p></div>
+          <div class="scope-row"><span class="paid-tag">有料 ¥2,980</span><p>「なぜこの結果か」の全部、鍵のテーマの深掘り、月ごとの流れ（1月〜12月）、気をつけたい時期の過ごし方、ラッキー要素と処方</p></div>
+        </div>
+
+        <div class="error" id="error27" role="alert"></div>
+
+        <fieldset>
+          <legend>誕生日（月と日）<span class="req">必須</span></legend>
+          <div class="grid2">
+            <select id="month27" aria-label="誕生月">
+              <option value="">月を選ぶ</option>
+            </select>
+            <select id="day27" aria-label="誕生日">
+              <option value="">日を選ぶ</option>
+            </select>
+          </div>
+          <p class="zodiac-auto" id="zodiac27"></p>
+        </fieldset>
+
+        <fieldset>
+          <legend>血液型<span class="req">必須</span></legend>
+          <div class="pills" role="radiogroup" aria-label="血液型（2027年の運勢）">
+            <label><input type="radio" name="blood27" value="A" /><span class="pill">A型</span></label>
+            <label><input type="radio" name="blood27" value="B" /><span class="pill">B型</span></label>
+            <label><input type="radio" name="blood27" value="O" /><span class="pill">O型</span></label>
+            <label><input type="radio" name="blood27" value="AB" /><span class="pill">AB型</span></label>
+          </div>
+        </fieldset>
+
+        <button type="submit" class="submit-btn">2027年の運勢を無料で見る</button>
+        <p class="privacy-note">入力した内容が外部に送信されることはありません。決済後に戻ってきたとき同じ内容で開けるよう、入力だけをこの端末のブラウザ内に保存します（保存は24時間までで、過ぎると自動で消えます）。鑑定結果は保存されません。</p>
+
+        <div class="f27-result" id="result27" aria-live="polite"></div>
+      </form>
+
+      <div class="section-divider">
+        <div class="divider-line" aria-hidden="true"><span>✦</span></div>
+        <p class="divider-eyebrow">占い 1 はここまで</p>
+        <p class="divider-title">ここからは、別の占いです</p>
+        <p class="divider-text">上の<strong>「2027年の運勢」</strong>とは別の占いです。下は<strong>恋愛・仕事・金運・相性</strong>からテーマを選んで占う鑑定で、テーマと「言葉の強さ」もここで選びます。誕生日と血液型は、上の入力がそのまま入っています。</p>
+        <p class="divider-next">占い 2 / 2 ↓</p>
+      </div>
+
+      <form class="card" id="form" novalidate>
+        <p class="card-kicker"><span>占い 2 / 2</span>テーマを選んで占う鑑定</p>
+        <h2>テーマ別・深掘り鑑定</h2>
+        <p class="sub">上の「2027年の運勢」とは別の占いです。テーマ（恋愛・仕事・金運・相性）と、言葉の強さを選んで占います。入力した内容から、その場で鑑定文を生成します。入力内容が外部に送信されることはありません。誕生日と血液型は、上のフォームで入力した内容がそのまま入ります（ここで直せば、上のフォームにも反映されます）。入力と、無料分の表示に料金はかかりません。料金がかかるのは、有料版を買うときだけです。</p>
+        <div class="scope-box" aria-label="無料と有料の範囲">
+          <div class="scope-row"><span class="free-tag">無料</span><p>あなたの本質、テーマの要点、星よみからの指摘（結果の前半3つ）</p></div>
+          <div class="scope-row"><span class="paid-tag">有料 ¥2,980</span><p>深掘り鑑定の全9章（月ごとの運勢、注意日と好機日、開運アクションなど）と、2027年の運勢の有料版の続き</p></div>
+        </div>
+
+        <div class="error" id="error" role="alert"></div>
+
+        <div class="grid2">
+          <fieldset>
+            <legend>誕生日（月と日）<span class="req">必須</span></legend>
+            <div class="grid2">
+              <select id="birthMonth" aria-label="誕生月">
+                <option value="">月を選ぶ</option>
+              </select>
+              <select id="birthDay" aria-label="誕生日">
+                <option value="">日を選ぶ</option>
+              </select>
+            </div>
+            <p class="zodiac-auto" id="zodiacAuto"></p>
+            <p class="hint">生まれた年は入れません。月と日だけで占います。</p>
+          </fieldset>
+          <fieldset>
+            <legend>血液型<span class="req">必須</span></legend>
+            <div class="pills" role="radiogroup" aria-label="血液型">
+              <label><input type="radio" name="blood" value="A" /><span class="pill">A型</span></label>
+              <label><input type="radio" name="blood" value="B" /><span class="pill">B型</span></label>
+              <label><input type="radio" name="blood" value="O" /><span class="pill">O型</span></label>
+              <label><input type="radio" name="blood" value="AB" /><span class="pill">AB型</span></label>
+            </div>
+          </fieldset>
+        </div>
+
+        <fieldset>
+          <legend>占いたいテーマ<span class="req">必須</span></legend>
+          <div class="pills" role="radiogroup" aria-label="テーマ">
+            <label><input type="radio" name="theme" value="love" checked /><span class="pill">恋愛</span></label>
+            <label><input type="radio" name="theme" value="work" /><span class="pill">仕事</span></label>
+            <label><input type="radio" name="theme" value="money" /><span class="pill">金運</span></label>
+            <label><input type="radio" name="theme" value="match" /><span class="pill">相性</span></label>
+          </div>
+        </fieldset>
+
+        <div id="partnerArea" hidden>
+          <div class="partner-box">
+            <p class="ptitle">お相手の情報</p>
+            <fieldset>
+              <legend>お相手の誕生日（月と日）<span class="req">必須</span></legend>
+              <div class="grid2">
+                <select id="pMonth" aria-label="お相手の誕生月">
+                  <option value="">月を選ぶ</option>
+                </select>
+                <select id="pDay" aria-label="お相手の誕生日">
+                  <option value="">日を選ぶ</option>
+                </select>
+              </div>
+              <p class="zodiac-auto" id="pZodiacAuto"></p>
+              <p class="hint">お相手も、年は入れません。月と日だけで占います。</p>
+            </fieldset>
+            <fieldset>
+              <legend>お相手の血液型<span class="req">必須</span></legend>
+              <div class="pills" role="radiogroup" aria-label="お相手の血液型">
+                <label><input type="radio" name="pBlood" value="A" /><span class="pill">A型</span></label>
+                <label><input type="radio" name="pBlood" value="B" /><span class="pill">B型</span></label>
+                <label><input type="radio" name="pBlood" value="O" /><span class="pill">O型</span></label>
+                <label><input type="radio" name="pBlood" value="AB" /><span class="pill">AB型</span></label>
+              </div>
+            </fieldset>
+          </div>
+        </div>
+
+        <fieldset>
+          <legend>言葉の強さ</legend>
+          <div class="tone-list" role="radiogroup" aria-label="言葉の強さ">
+            <label>
+              <input type="radio" name="tone" value="gentle" />
+              <span class="tone-item"><b>やさしい</b><small>良いところを中心に、前向きな言い方で伝えます。今日はそっと背中を押してほしい日に。</small></span>
+            </label>
+            <label>
+              <input type="radio" name="tone" value="normal" checked />
+              <span class="tone-item"><b>ふつう</b><small>良いことも、気をつけたいことも、バランスよく率直に伝えます。</small></span>
+            </label>
+            <label>
+              <input type="radio" name="tone" value="spicy" />
+              <span class="tone-item"><b>辛口</b><small>断定口調で厳しく指摘します。耳の痛い覚悟がある人向け。ただし、最後に必ず「どうすればいいか」まで言い切ります。</small></span>
+            </label>
+          </div>
+        </fieldset>
+
+        <button type="submit" class="submit-btn">無料で鑑定する</button>
+        <p class="privacy-note">入力した情報が外部に送信されることはありません。決済後に戻ってきたとき同じ内容で開けるよう、入力だけをこの端末のブラウザ内に保存します（保存は24時間までで、過ぎると自動で消えます）。鑑定結果は保存されません。</p>
+      </form>
+
+      <section id="result" aria-live="polite"></section>
+
+      <section class="section" id="tokushoho" aria-labelledby="tokushoho-title">
+        <h3 id="tokushoho-title">特定商取引法に基づく表記</h3>
+        <dl class="legal-list">
+          <div><dt>販売業者</dt><dd>松原康浩</dd></div>
+          <div><dt>運営責任者</dt><dd>松原康浩</dd></div>
+          <div><dt>所在地</dt><dd>ご請求いただければ遅滞なく開示いたします</dd></div>
+          <div><dt>電話番号</dt><dd>ご請求いただければ遅滞なく開示いたします</dd></div>
+          <div><dt>メールアドレス</dt><dd>aibanzidonghuamemo@gmail.com</dd></div>
+          <div><dt>販売価格</dt><dd>深掘り鑑定 2,980円（税込）</dd></div>
+          <div><dt>商品代金以外の必要料金</dt><dd>なし</dd></div>
+          <div><dt>支払い方法</dt><dd>クレジットカード、Apple Pay、Google Pay、Link、PayPay</dd></div>
+          <div><dt>支払い時期</dt><dd>クレジットカード等は購入時</dd></div>
+          <div><dt>商品の提供時期</dt><dd>支払い完了後、このページに戻ると画面に表示（表示中にテキストファイルで保存できます）</dd></div>
+          <div><dt>返品・キャンセル</dt><dd>デジタルコンテンツの性質上、提供開始後の返品・キャンセルはできません。</dd></div>
+        </dl>
+      </section>
+    </main>
+
+    <footer>
+      <p class="brandline">星よみの部屋 ─ 詳細版</p>
+      <p>※ 本鑑定はエンターテインメントとしてお楽しみください。星座・血液型は伝統的な占いの考え方をもとにしたもので、科学的根拠を保証するものではありません。大切な決断は、ご自身の判断と周囲への相談を大切にしてください。</p>
+    </footer>
+
+    <script>
+    "use strict";
+
+    /* ============ 星の装飾 ============ */
+    (function () {
+      var box = document.getElementById("stars");
+      var html = "";
+      for (var i = 0; i < 42; i++) {
+        var x = (i * 37.7 + 13) % 100, y = (i * 23.3 + 7) % 100;
+        var s = (i % 3) + 1.4, d = (i % 5) * 0.6;
+        html += '<i style="left:' + x + '%;top:' + y + '%;width:' + s + 'px;height:' + s + 'px;animation-delay:' + d + 's"></i>';
+      }
+      box.innerHTML = html;
+    })();
+
+    /* ============ 星座データ ============ */
+    // from/to: [月, 日] この日を含む
+    var ZODIAC = [
+      { name: "牡羊座", reading: "おひつじざ", from: [3, 21], to: [4, 19], element: "火",
+        core: "思い立ったら体が先に動く、火の勢いを持つ人です。始める力は12星座でも随一で、周りを巻き込む熱量があります。",
+        shadow: "勢いが先行して、途中で熱が冷めやすいところがあります。最後までやり切る前に次の刺激へ移ってしまう癖は、チャンスを逃す原因になります。",
+        harsh: "はっきり言います。あなたは「始める天才、終わらせる凡人」です。熱しやすく冷めやすい。その場の勢いで約束して、後で面倒になる。心当たり、ありますね。",
+        love: "好きになったら一直線。駆け引きより直球があなたの武器で、その素直さに惹かれる人は少なくありません。",
+        work: "新規の立ち上げや短期決戦で真価を発揮します。ルーティンだけの環境では、あなたの火はくすぶります。",
+        money: "稼ぐ勢いはありますが、「欲しい」と思った瞬間に財布が開く散財パターンに注意。衝動買いが貯蓄の天敵です。" },
+      { name: "牡牛座", reading: "おうしざ", from: [4, 20], to: [5, 20], element: "地",
+        core: "五感が鋭く、確かなものを見極める目を持つ人です。一度決めたら粘り強く、時間をかけて本物を育てます。",
+        shadow: "変化への腰が重く、「今のままでいい」が口癖になりがちです。損をしたくない気持ちが、得をする機会まで遠ざけています。",
+        harsh: "はっきり言います。あなたは慎重なのではなく、怖がりなのです。「失敗したくない」の裏側で、挑戦した人の後ろ姿ばかり見てきたはずです。",
+        love: "ゆっくり深まる愛情の持ち主。一度心を許した相手には誠実で、安定した関係を築けます。",
+        work: "コツコツ積み上げる仕事で信頼を勝ち取ります。数字と成果が見える環境ほど力を発揮します。",
+        money: "貯める力は12星座トップクラス。ただし「質の良いもの」への出費は聖域化しやすく、気づけば高くついています。" },
+      { name: "双子座", reading: "ふたござ", from: [5, 21], to: [6, 21], element: "風",
+        core: "好奇心のアンテナが常に立ち、情報と人の間を軽やかに行き来する人です。頭の回転が速く、場を和ませる才があります。",
+        shadow: "興味が移りやすく、深く掘る前に次へ行ってしまいます。「何でも知っているが、極めたものがない」状態に陥りやすい星です。",
+        harsh: "はっきり言います。あなたの「器用さ」は、逃げの言い訳にもなっています。飽きたら「向いていない」と理由をつけて辞める。それを何度繰り返しましたか。",
+        love: "会話のテンポが合う相手に強く惹かれます。知的刺激のない関係では、静かに熱が冷めていきます。",
+        work: "情報発信、営業、企画など、人と情報が動く現場が天職。単調な反復作業は消耗します。",
+        money: "情報への投資は惜しみませんが、小さな出費の積み重ねに無頓着。サブスクの見直しが効きます。" },
+      { name: "蟹座", reading: "かにざ", from: [6, 22], to: [7, 22], element: "水",
+        core: "大切な人を守るためなら強くなれる、情の深い人です。人の気持ちの機微を読む力に長けています。",
+        shadow: "心配性で、起きていないことまで先回りして疲れてしまいます。殻にこもると周りから本音が見えなくなり、誤解を招きます。",
+        harsh: "はっきり言います。あなたの優しさは、ときに「重さ」に変わります。相手のためを思うあまり、先回りしすぎて息苦しくさせていませんか。",
+        love: "安心感こそが愛の土台。記念日や日常の小さな気遣いを大切にする、家庭的な魅力があります。",
+        work: "人を支える、育てる、ケアする役割で輝きます。チームの空気を読む力は組織の潤滑油です。",
+        money: "家族や身内のための出費は惜しみません。ただし情に流された貸し借りは、金運を下げる元です。" },
+      { name: "獅子座", reading: "ししざ", from: [7, 23], to: [8, 22], element: "火",
+        core: "太陽のように場の中心に立つ星回りです。表現する力と人を惹きつける華があり、堂々とした振る舞いが魅力です。",
+        shadow: "プライドが高く、弱みを見せるのが苦手です。認められたい気持ちが強すぎると、周りの本音が届かなくなります。",
+        harsh: "はっきり言います。あなたは「すごいね」と言われたい気持ちに、人生を振り回されすぎです。見栄のための出費と選択が、足元を崩しています。",
+        love: "情熱的でドラマチックな恋を好みます。大切に扱われることで愛情が深まるタイプです。",
+        work: "人前に立つ、指揮を取る、作品を世に出す仕事で真価を発揮します。裏方だけの役割では腐ります。",
+        money: "稼ぐ力と使う力が両方大きい星です。見栄の出費を制する者が、この星の金運を制します。" },
+      { name: "乙女座", reading: "おとめざ", from: [8, 23], to: [9, 22], element: "地",
+        core: "細部を見抜く分析力と、物事を整える力を持つ人です。誠実で実務能力が高く、信頼を積み上げる星です。",
+        shadow: "完璧主義が自分にも他人にも向き、細かい粗が気になって前に進めなくなることがあります。心配が心配を呼ぶ星です。",
+        harsh: "はっきり言います。あなたの「準備」は、半分は逃げです。100点の準備を待っている間に、60点で走り出した人が先にゴールしています。",
+        love: "慎重に相手を見極めるタイプ。派手さより誠実さに惹かれ、長く続く関係を育てます。",
+        work: "品質管理、改善、サポートなど「正確さ」が価値になる仕事で無類の強さを発揮します。",
+        money: "家計管理は得意分野。ただし不安から必要以上に締めすぎると、経験への投資まで止まってしまいます。" },
+      { name: "天秤座", reading: "てんびんざ", from: [9, 23], to: [10, 23], element: "風",
+        core: "バランス感覚と美的センスに恵まれ、人と人の間を美しくつなぐ人です。洗練された空気を作る才能があります。",
+        shadow: "嫌われたくない気持ちから、決断を先送りしがちです。八方美人が過ぎると、誰からも本命に選ばれなくなります。",
+        harsh: "はっきり言います。あなたは「良い人」でいるために、自分を安く売りすぎです。断れない優しさは、優しさではなく、ただの自己防衛です。",
+        love: "スマートで居心地の良い関係を築くのが上手。相手の美意識や教養を重視します。",
+        work: "交渉、接客、デザイン、調整役など、対人のセンスが問われる仕事が向いています。",
+        money: "美しいもの、心地よい空間への出費が増えがち。交際費の上限を決めると金運が安定します。" },
+      { name: "蠍座", reading: "さそりざ", from: [10, 24], to: [11, 22], element: "水",
+        core: "物事の核心を見抜く洞察力と、一度決めたら深く潜る集中力の持ち主です。表には出さない情熱を内に秘めています。",
+        shadow: "疑い深さが強く、相手を試すような態度に出ることがあります。抱え込みすぎて、限界まで誰にも頼れません。",
+        harsh: "はっきり言います。あなたの「様子見」は、相手から見れば「信用されていない」という宣告です。疑う前に、まず一度、信じて任せてみなさい。",
+        love: "深く、強く、一途に愛するタイプ。ただし独占欲が強く出ると、関係を窒息させます。",
+        work: "調査、研究、専門性の高い分野で力を発揮します。秘密を守れる信頼感も武器です。",
+        money: "表立って散財はしませんが、本気で欲しいものには大金を使います。その見極め自体は悪くありません。" },
+      { name: "射手座", reading: "いてざ", from: [11, 23], to: [12, 21], element: "火",
+        core: "自由と冒険を求め、広い世界へ矢を放つ人です。楽観的で率直、いるだけで場の空気が軽くなります。",
+        shadow: "自由を愛するあまり、約束や細かい管理が苦手です。楽観が過ぎると、詰めの甘さで信用を落とします。",
+        harsh: "はっきり言います。あなたの「自由」は、面倒なことから逃げる免罪符になっていませんか。飽きたら投げ出す。その癖が、信用残高を削っています。",
+        love: "一緒に新しい体験ができる相手に惹かれます。束縛されると一気に冷める星です。",
+        work: "海外、教育、発信、スポーツなど、動きと広がりのある分野で輝きます。細かい事務は苦手分野です。",
+        money: "経験への投資を惜しみません。ただし「なんとかなる」の楽観で、支払いの先送りには注意が必要です。" },
+      { name: "山羊座", reading: "やぎざ", from: [12, 22], to: [1, 19], element: "地",
+        core: "目標に向かって一歩ずつ登る、努力と忍耐の人です。結果で語るタイプで、社会的な信頼を築く力があります。",
+        shadow: "真面目さが過ぎて、肩の力を抜くことができません。「もっと頑張らなければ」が口癖で、楽しむことに罪悪感を持ちがちです。",
+        harsh: "はっきり言います。あなたは頑張ることで安心しているだけです。成果の出ない努力を続けるのは、怠けよりタチが悪い。方向を間違えた努力は、ただの消耗です。",
+        love: "誠実で将来を見据えた交際を好みます。不器用な愛情表現が、かえって信頼につながります。",
+        work: "組織の中で着実に出世するタイプ。長期計画と管理の仕事で真価を発揮します。",
+        money: "堅実な蓄財型。老後まで見据える力があります。ただし締めすぎて今の楽しみを逃すのは本末転倒です。" },
+      { name: "水瓶座", reading: "みずがめざ", from: [1, 20], to: [2, 18], element: "風",
+        core: "常識にとらわれない発想と、公平な目を持つ人です。時代の少し先を読む感性があり、改革の星です。",
+        shadow: "理屈が先行し、感情の機微に鈍くなることがあります。「自分は違う」という意識が、孤立を招くこともあります。",
+        harsh: "はっきり言います。あなたの「合理的」は、人の気持ちを置き去りにする言い訳になっていませんか。正しさだけでは、人はついてきません。",
+        love: "友達のような対等な関係を好みます。個性と知性に惹かれ、干渉し合わない距離感を心地よく感じます。",
+        work: "IT、新しい仕組みづくり、コミュニティ運営など、前例のない分野で力を発揮します。",
+        money: "お金自体への執着は薄く、面白いもの・新しいものに投資します。固定費の把握だけはしておくべき星です。" },
+      { name: "魚座", reading: "うおざ", from: [2, 19], to: [3, 20], element: "水",
+        core: "人の痛みに寄り添える、共感力と想像力の人です。芸術的な感性と、場の空気を柔らかくする力があります。",
+        shadow: "境界線が曖昧で、他人の感情に引きずられやすい星です。現実逃避が過ぎると、約束や締切で信用を落とします。",
+        harsh: "はっきり言います。あなたの優しさは、断れない弱さと紙一重です。「かわいそう」に流されて引き受けたことが、あなたの時間を奪い続けています。",
+        love: "ロマンチストで、相手に深く共鳴します。尽くしすぎて自分を後回しにしないことが課題です。",
+        work: "芸術、癒し、福祉、創作など、感性と共感が価値になる仕事に向いています。",
+        money: "情に弱く、人への出費や寄付が増えがちです。財布の紐より先に、「断る勇気」が金運を守ります。" }
+    ];
+
+    function zodiacFromDate(month, day) {
+      for (var i = 0; i < ZODIAC.length; i++) {
+        var z = ZODIAC[i];
+        var f = z.from[0] * 100 + z.from[1], t = z.to[0] * 100 + z.to[1], v = month * 100 + day;
+        if (f <= t) { if (v >= f && v <= t) return z; }
+        else { if (v >= f || v <= t) return z; }
+      }
+      return ZODIAC[9]; // 山羊座（年末年始の境界）
+    }
+
+    /* ============ 血液型データ ============ */
+    var BLOOD = {
+      A:  { label: "A型", mod: "そこへA型の気質が重なります。几帳面で責任感が強く、周囲への配慮を忘れません。計画を立ててから動く慎重さが、この星の勢いや情熱を「結果」に変える調整役になっています。",
+            shadow: "気を使いすぎて本音を溜め込むところがあります。爆発は小さくても、溜まった疲れは確実に運気を下げます。",
+            rx: "週に一度、「誰にも気を使わない時間」を先に予定へ入れること。人に合わせる前に、自分を整える順番に変えてください。" },
+      B:  { label: "B型", mod: "そこへB型の気質が重なります。自分のペースと直感を大切にし、興味のあることへの集中力は抜群です。枠にはまらない発想が、この星に独自の色を与えています。",
+            shadow: "気分にムラがあり、やる気の波がそのまま結果の波になっています。「気が向いたらやる」では、運の良い波を取りこぼします。",
+            rx: "やる気に頼らず、「決まった時刻に始める」仕組みを作ること。波があるのは個性です。仕組みで波を均してください。" },
+      O:  { label: "O型", mod: "そこへO型の気質が重なります。大らかで面倒見がよく、目標を定めたときの推進力は随一です。人を惹きつける社交性が、この星の持ち味を大きく広げます。",
+            shadow: "大雑把さが顔を出すと、細かい確認を飛ばして痛い目を見ます。自信があるときほど、足元の確認が甘くなります。",
+            rx: "大事な場面の前に「確認リストを声に出して読む」習慣をつけること。あなたのミスは能力ではなく、確認の省略から来ています。" },
+      AB: { label: "AB型", mod: "そこへAB型の気質が重なります。冷静な分析力と独特の感性を併せ持ち、二面性を使い分ける器用さがあります。合理性が、この星の感情の波をうまく制御します。",
+            shadow: "本心を見せないため、周りからは「何を考えているか分からない」と思われがちです。その距離感が、助けを求めるタイミングを逃させます。",
+            rx: "結論だけでなく「迷っている途中経過」も口に出すこと。弱さの共有が、このタイプにとって最強の信頼構築です。" }
+    };
+
+    // 血液型の相性（両方向共通の基礎点）
+    var BLOOD_MATCH = { "A-A": 78, "A-B": 62, "A-O": 85, "A-AB": 74,
+                        "B-B": 80, "B-O": 70, "B-AB": 84,
+                        "O-O": 76, "O-AB": 68, "AB-AB": 82 };
+    function bloodMatch(a, b) {
+      var k1 = a + "-" + b, k2 = b + "-" + a;
+      return BLOOD_MATCH[k1] || BLOOD_MATCH[k2] || 72;
+    }
+    var ELEMENT_MATCH = { "火": { "火": 84, "地": 66, "風": 90, "水": 58 },
+                          "地": { "火": 66, "地": 82, "風": 62, "水": 88 },
+                          "風": { "火": 90, "地": 62, "風": 80, "水": 70 },
+                          "水": { "火": 58, "地": 88, "風": 70, "水": 86 } };
+
+    /* ============ テーマ別テキスト ============ */
+    var THEME = {
+      love:  { label: "恋愛", icon: "恋",
+        focus: "恋愛では、あなたの「素の魅力」と「弱点の出方」がそのまま関係の行方を決めます。",
+        rx: ["今週中に、理想の関係を「条件3つ」で書き出すこと。曖昧なままでは、曖昧な相手しか来ません。",
+             "気になる相手への連絡は「用件＋一言の気遣い」の形に統一すること。長文の感情送信は禁止です。",
+             "次のデート（または会話）では、相手の話を最後まで聞いてから自分の話をすること。聞く力が、この星の恋愛運を押し上げます。"] },
+      work:  { label: "仕事", icon: "仕",
+        focus: "仕事では、あなたの強みが「評価される形」で出ているかどうかが全てです。",
+        rx: ["今月中に、自分の成果を3行で説明できる「実績メモ」を作ること。言えない成果は、無かったことにされます。",
+             "週に一度、15分だけ「来月の自分の布石」を考える時間を取ること。日々の作業だけでは、星は動きません。",
+             "苦手な作業は、得意な人に「交換」を申し出ること。抱え込みは美徳ではありません。"] },
+      money: { label: "金運", icon: "金",
+        focus: "金運は「稼ぐ力」より「漏らさない力」で決まります。あなたの漏れどころは、はっきりしています。",
+        rx: ["固定費を1つだけ、今月中に見直すこと。金額より「見直した」という事実が金運の流れを変えます。",
+             "大きな買い物は48時間寝かせてから決めること。寝かせて消える欲は、本物の欲ではありません。",
+             "毎月の「使途不明金」を1つ特定すること。犯人は大抵、思っているより小さい出費の積み重ねです。"] },
+      match: { label: "相性", icon: "相",
+        focus: "相性は「良い・悪い」ではなく、「どこが噛み合い、どこで擦れるか」を見るものです。",
+        rx: ["擦れやすいポイントを1つだけ、二人で笑いながら確認すること。笑えるうちに共有するのがコツです。",
+             "感謝は「思ったとき、その場で言葉にする」を二人のルールにすること。溜めた感謝は伝わりません。",
+             "月に一度、短くても「二人だけの時間」を先に予定へ入れること。後回しの関係は、静かに冷えます。"] }
+    };
+
+    /* ============ 生成ユーティリティ ============ */
+    function seedFrom(str) {
+      var h = 2166136261;
+      for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = (h * 16777619) >>> 0; }
+      return h;
+    }
+    function pick(seed, arr, salt) {
+      var idx = ((seed >>> 0) + salt * 97) % arr.length;
+      return arr[idx];
+    }
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+    function fortuneScore(seed, base) {
+      var v = base + ((seed >>> 8) % 15) - 7;
+      return Math.max(28, Math.min(98, v));
+    }
+
+    /* ============ 有料分の表示判定 ============
+       有料分が開くのは、決済完了後に戻ってきたとき（URLに決済完了の印がある場合）だけ。
+       プレビューや、ボタンを押すだけの解放口は置かない。 */
+    var PAID_UNLOCKED = false;
+    (function () {
+      /* 有料分の解放判定。
+         このページ自身のURLのクエリ（?session_id=…）だけを見る。
+         決済完了後、Stripeがこのページへ自動で戻すときに印が付く。
+         - 対象は session_id だけ。他の印（paid、success、redirect_status 等）は見ない。
+         - 値は cs_live_ / cs_test_ で始まる厳密な形式
+           /^cs_(live|test)_[A-Za-z0-9]+$/ に完全一致する場合だけ。 */
+      function isValidSessionId(sid) {
+        return !!sid && /^cs_(live|test)_[A-Za-z0-9]+$/.test(sid);
+      }
+      function sidFromOwnUrl() {
+        try {
+          return new URLSearchParams(location.search || "").get("session_id");
+        } catch (e) { return null; }
+      }
+      try {
+        if (isValidSessionId(sidFromOwnUrl())) PAID_UNLOCKED = true;
+      } catch (e) { PAID_UNLOCKED = false; }
+    })();
+
+    /* ============ 有料分の本文データ（符号化） ============
+       有料分の文章は、そのまま読める形では置かない。
+       決済完了の印がある場合にだけ loadPaidData() で復元し、本文を組み立てる。 */
+    var PAID_BLOB = "E00dHQRmUlUSV1EORV5XUhRRBghfUg9cV47S7Iz01ozx4oqzmcvzxUlZRRsQEBtRUkvasIeD/e2W5sGT7OCW1/7RtoqB/MKR3eSW6v2Wz+LRtayF9+CQ7fSW6v2V5OjRtomA4NuW5siW6faQ6OvanZ2F9OCW5sGQ1uOQ6uTRtoaF9M+W5uuW6cmbyeXRtqKF9+OW5eWW6O6b78PXv6uF9MyT1tWW6u6Q6c/XvLiF9O+W5vCW6ceQ6eTRtoaP9OCW5uOc/uSQ6fjRtpOF9PKW5+2Q5+Ka9cvRt6yD5MOW5eWW6cGV7ObakaaF9/md5vGW6eCW4eTRtoaB3+qW5syd3d+Q6uLRtoWF9eqQysuSw+SQ6f7RtamF9PKW5uuc9c2Q6eXRtq+F9+GW5tGW6faQ6OsQSgFER0lPHE0bCQIWSlMQ34fZkPn5hO7bjvrDSkUQQ0geAUlPRYvP0ozywI2Ijc7n24Lj9Iz3+ozyzIqznc7n+4j15orV3Izx+o+ng87n/Yj37Ir/84zx+o++ts7n0Y3g14z0z4zy8Yqytcre9Ij0yYvN44zyxoy4rMvq9Ij0xoz0wIzy/4qzkcnZ1ILV24z3+obo7oqwts7ny4j0/oz16or85YCvlc7m9IPyzYr97ozyxoyKu8v67oj39YrL5Iro9oqzoM7n3oj08Iz08Yzy5oqzkc7m9I7L64z044zx4Y2Kusvc9Yj064nP9Izy1oqwvMT714j064z06ozx4oqzic7n7Ij15U0IRE1ASlNJFUMHGA5XXU2dyceU59fRtoOA4NtXS00BDRcHSlMQ0YjblurihO7gi+7bgMia0KLYkOHuhO7SjNXJi+ug0a7flur4hO7Ri+7ii+u50bjWlurShO7si+/xjcmG1K/0k/P7hO3+i+78i+ir1K/tk+L4j+zIi+7/i+iw1K/sluv0hO3Xi+3Xi+q11K/Elur5gcPUi+/2i+iZ0ZTBlur4hO7Li+7qi+mw0qLrnPbXhO/0gczOi+i/1KzFlurIhO7gi+7/je6I1K/tlurdhO/0jNfegemm0qDsksDahO7fi+3xi+ic1KzqkMnihO79i+34gfSQ1Kzqlur3hO3/i+7Ni+ir1K3kVxZZRVtXUhRRBghfUg9cV47p+Ir62Izyxo+nhw9KVx8QHxtXUk2Q6trRtKmF99iW5OuSweKQ6dbWj6eF9PmW5smQ9PCW59nRtb+CyPeW5eSQ4vSQ6vvUu6yF9M+T8t+W6ciQ6fDRt6+D2+KQyfWW6ceU3vDVgbeF9OeW5u2W6cWQ6fbRtoOA2M2Q/seW6ciQ6fDRt6+D+uac+s2W6O6WzODXu7uF9/mQzOOW6cyQ6c/Rt6yD0NaTzvCW6cGW4eTRtoqOw9iW5uOTxc2Q6dfRtaaP6MmW5uOW6e2Q6uPRtpOF9PKW5+1XFUNRXUsITA8IFAYQRVVXjcv6jeWk1KzIk/7FRUNXHAoLHEsIFcjC/I758Yz0wIf0wo6mhs7n24/Nyoz0z4r584qwpcr/z436yYz08Yzx44+nh87n0oj0/oz16onl2IqzoM7n8Yzn14rX64zy0IqzmcTn3I7K+4z05Ibz94qzuM7m9IzA64bd+4zyxoyLss7n+YL07Iz3+orJ64qzpc7ny4j0/oz16or85YCvlc7m9IPl2oz0yYju6IqzvM7n34j08oz05Ir00oqwvM7n3Yj15orRz4vJ44qznc7k94j0yYz3+ojOxoqzs87n047w74z00Ibz2oqwpM7n0oj08Iz01ozy7oCvlc7n+Yj05Yz34ozy1oqzrs7m90kIS01DSlUISgdTWkhET0mT4/ST6+qQ6cfUop1EWUkBAhcBSlVRjc2V0qXhlurfg9XPi+7di+it1K/nlureguXui+3hjdmP1KzplursgfrFi+7Ui+ir1K3knPbXgu/ngMn4i+ic36TJlurghO75jNDSgcmO1KzOktP0hO3njf7Pi+iB1KzYlurshO/3jeD+gfSQ1K3nk+HEhO79gNHPi+iN1Kz/lur7hO7TgOjZjeG01KzIkOPzhO75i+7Zi+i91KzMlun+jvLXi+7/i+iw1K/slurLhO7si+/xShQeFRpETxBXCQ4YDU1JSo+8lcvX94j0yYng2E1fSh1XT1lET0mS7saR0uSQ6vvUgJyF9OST6feW6uWX0OLRtr+F9eqT+8Od28WQ6vvakaaA//eW5uCT/d+Q6c7RtrSF9emR3++R0tWQ6cfUrq+P4/iW5sSc6eSQ6eXatZ+F9MqW5tGW6faQ6OvXuKCP6MmW5+6d6OyQ6eHRtrSF9OWW5smQ4/qQ6ebRtZKF98+W5PCW69yQ6tnRtb+P9eiW5vac9c2Q6eXRtq+F9+GW5tGW6faQ6OsQSgFETUlPHE0bCQIWSlMQ0qjjkMXqhO7bjvrDSkUQQ0geAUlPRYr/wor584qwpcvu5Y3r+4z0wIrd94qwvc7n3o7R7oz04Izx44y4rM7k54355oz0zInm2IqzkM7n7Ij15Yjuxonb8Yqzu8jjwo/I9Ijv7Izyz4qztc7k/oj03Iz0wYr584qzu8vf0oj06oz01ozy8Yqytcjp+ILoxYz16YjG+I+sq87n3oj09Iz0yIzx54qwvc7n7Ij06Yz0zozz6YCzucrO/oj0yYnQ1Yzy/4qzos7k54PT7IrR2Yzy7oCvlc7n+Yj05Yz34ozy1oqzrs7m90kIS01MSlUISgdTWkhET0mQyeOT4P+Q6cfUop1EWUkBAhcBSlVRj+Cb05ftlunngNjVi+3yi+i91Kzplun/hO/0jsPSi+iK1KzClurfhO7ljeXoi+ug0aHnlurRgfrFi+7Ui+ir1K3kkt75jsfmi+7djdC31KzqlurohO7bi+7Ni+iM3oDjkOHuhO7ei+7Zi+u41KzYlurshO/3jeD+gfSQ1K3nk+L+gfvLi+7qi+ic1KzqnOrwhO35i+7Vi+mz0bvWlurihO7xjtryi+u+1K/0kO7QhO35i+7Yi+i91KzplurfhO3+gfLRi+i+1Kzklun/hO7Li+7qi+mwFVAbWUkZEgweEU1JE0vVtoZETxBXBAAZBx1RUkvagomF9tCW5cWW68OQ69rRtZWBxtCW5sGd4d1RREtbQ0gLV1FXgdfci+74i+i23o7UlurKgObci+7bi+mz0KzNlunnju/WjuzAi+in1Kz9lun+gt/6j+bah9W61K/LlujWhOzGi+z6i+qZ1KzMlurciNP8SkNRGxldQw9cV43iworI+4zy94qwvc7n24P8yIz07IrT3I+7tw9KVwoWEwYaBk1JSo+uqs7n247w7oz3+onG3IqzhM7n04j07Iz34YvL6I+lks7k547S7Iz36Yzx44qzpM7n3UkIS02Q9N9RUhIQVEIKGhlXXU2d5NmQ69LRtLSF9teW5deW68qU29LRtoOO/NlXS00cHAoeSlMQ3rDPkNv6gObci+33gM+B37zvk8/4gObcSkNRGxldQw9cV47p+Iz37IjE+YqznMXB04j364z34Yzx5IqwvMjj2Y7p9Yz37IrJxUseFUwFAQIaCU1PSobu3Iqzn8T48Yj0yYvNxYfJw4qwpcvzwYj074z0zozy44qwvsjhz4j07Iz0+Yzx44qzpM7n3UkIS02cysdRUhIQVEIKGhlXXU2T2Nub4dvRtJaB7NaS1NSW6cGb4dsQGw8PAQ4YRVVXjvnDi+il1Kzik/fZhO3xi+/ygc+r1K/slurbj+bai+73i+q91K7Vluj8hO3ai+zZi+qO1K7GV0dXFB8aHE1JSoCQn8Tm74j08Iz0xof6x4qzs87k3oj28oz3z4zx7IqytsXA/o3s04z34Yzy/4qzmcXv2oj044rV3In66EseFUwFAQIaCU1PSojZ+4qwpcTw/oj09oz0zoja0o+CoM7k547wwoz35Ino14qzv87n04j07Iz34Yfz64qzv87k/oj09Iz0wE0OREvUh5lETxBXBAAZBx1RUkvbqr+F9tCS09WS29SQ6cfavp9EWUkcEwoYSlVRi+ue1K7PlunMj8zIjfzyi+u21K3nk9vBhO7Li+38i+u41KzIkNv6gObcSkNRGxldQw9cV47C+ofL0ozx7I+HgM7n34j0zoz16YnD3Iqzmc7n94j37IrV3In66EseFUwFAQIaCU1PSonKx4G6js7n3oj34Yz0y4zy54qwvcvTzYj07Iz0y4zyzoqzvM7k/I3E3YnjxYzy8YqwvM7n5oj0z00IFUNRBQZcQ0UyEBMBRVUuSor4yoqzs87n+Yj0w4z054nq6o+uqM7m947w74b16Yzx4oqzoM7n04j044z094vI3oqzjM7n3Ij15oz0+4zy+4qzkMjt4Ij07Iz08YzywI+Hts7k+Yj064rR4Yzx54qwvc7ny4j0/oz16k1fSoGYiMvzwYj0yYns6onv94qytcri1Izl4Yz0w4rJ64qzpc7n74j15ofD24r264qzmcvzwYzl4Yz0wIjR0oGYus7n3o7//Iz3+ovO14qzsc7n3Y7L64z05InW1YqznM7n34j37Yz01ozy8YqytQ9KV4/P3Yz0wIzyxo6Kts7n+Y7+8oz054nq6o+uqM7m94Pf/4z07IzywI6Gjsnd/oj0zIz16Ynz9YqwuM7n2YL40oz05Irjw4qzic7k+Yj0wYz07Izy1oqzrs7m90lZRYbu7ovLxYqzmcv/943p+Iz16ozy6oqwu87n5oj364n844zx+oy1jc7n4Ij0/Yz16YvL6Iqzk87k543C1oz054n98IqwvM7n5oj0z4z05Iby44qwpcTw/oj06oz01ozy8YqytQ9KV4PT7Iju3Izy/4qzmcv/943p+Iz16onm2IyfoM7n3YzB44no94zyxo6QjcXM+Ij39Yn1yIzx44qzn87m9I7F6Iz0/YzywoqzjM7n5oj36oz024zy5IyItM7n+Yj37Yz01ozy8YqytQ9KV47b+Iz34ozyxo+rtcv66oj15Yz0+4zx5Iqzic7n0oj0yYjc5Yzy14C1us7n2Ij064rIyozyw4qznc7k/4j02Yz08Yzz6oy9oM7n5I768Yz344nJ/oywrs7k54j08Iz0zozy54qzl87n4Ij044z16k0uREtGX0gLEC8QAh9XUhRRBAZEUg9cLkmT5uST7PSQ6cfUgqyF9+eW5f2QzMiQ6eTRtqKO0+CW5eSW6ceQ6OjRtq+F9MGW5vCW6cGWyN3Xp6WF9MSW5+OQ79WX1PPRtqmF9MWT8t+W6OKQ6uHRtaeF9+mW5+OQ79WX1PPRto6F9PSQ2eOW6O6Q6cDRtquOwvac/M2W6v2U0MfRtayF9+CW5uSW6OKQ6c7Vgr2A6/eW5uOT2dWQ6dfRtaeF9NWW5vaW6O2V9OnXv7CF9MWQ6t+d2c6Q6cbUtYeF9OSW5sWW6euQ6cfRtoaF9eqc8c2R1+2Q6eXUgJyF9NWW5eST4eSW4eTRtoqA2MmW5tGW6cyQ6c/RtrqF9NWW5umX6PuR6P3RtrCF9MWS3t+W6uWb1/3RtrqF9Oed0tiW6eKQ6u3RtrSF9O+T//CQ8/GQ6uPRtoqF9PKW5+2Q5vCW88nRtoKP2O6Q7fSW6cGX0OTagZ6F9MyW5sCW6cWQ6ebRt6yOwvac/M2W6cGbwdnRtayA49KW5sGcyOmU/cPRtoaF9OmW5eWW6dGQ6fDRt6+D0NaT4+CW6v2W79PRtrSD/OaW5sSQxuaW1+rUs7KF9/mR2vOW6uSQ6OjXmaSDyuiT4/CW6cGW4eTRtoaA4s6Q39eW6cGV5szVtZSF9/mR2vOW6uSQ6OvRtr6F9MWcx+mS/cWQ6vvXmaWF9+CW5s+W6f6Q6c7Rt6yD5eeW5veQ79WX1PPRtqmF9MyW5e2S3f+V9vXRtoKD0eKW5eCW6uWQ6dfRtrSF9elXS02W6cuQ6dfRtreF9OaW5euW6faQ6e3RtoOF9MSW5+6S89eV4eLRtoOD+uaQ2POW6v2bwsTRtpKF9PKW5uGW6cmQ6OjasIeD/e2W5uSW6uaW4/zRtqKF99SW5cuW6/CQ69rRtZ2F9/mc5+yW6faWyN3bqo+F9MyW5vaW6O2b1/3WjaaF9MWc5/CW6fqQ6u3UoaqP6MmW5sGT0MaW0s/RtoqB7tOT7uSW6cGV2P7Uu6yF9MqW5f2T0MOQ6uTRtquF9MOW5vaW6uSQ6cHRt6yAzceW5syW6cmQ6e3RtaaP4/iW5sST2PiV5OjRtoyF9MWcycGQ0smQ6eXap5CF9MqW5smW6euQ6eTRtpOF9PKW5+2T0MOQ6uLRtaWF9+GW5+6S98KQ6ebRtouF9+md4MWQ4OmQ6eLRtaSP9ciS0s6W6faQ6uLRtr6F9MOW5+2Q7uqWxtDRtoKCzv2T4/SW6cGQ6cPRtqmF9+mW5sGW6ciVz+LRtqmF9NWW5vSW6vyQ6OvRt6GD8OiT1/ia1PCQ6OTRtoOCzeudz++W6eOQ6OjbopqF9O+T1eec0/aQ6uHRtaeF9PGW5syW6ceW4tDRtqCF9NWW5vaW6O2W4/zRtqmF9PSR3dWW6eSQ6uDRt6yP48mR2O2W6cCa6NvRtpKF9NWW5vaW6O1RREvbt6uF9MCW5+6W6emQ6dfRtqKF9O+W5uCQyNua9cvRtoOF9vqW5dCW69OQ69rRta+F9MSW5syW6eKQ6uPRtrqF9M2W5uuW6dGQ6fDRt6+D8Nqc5/WW6cGbwdjblqGF9++S/MGS8uuQ6eXRtq+F9+CQx9uX6PuR6P3agY6D5NiW5sGc8+mQ6dfRtaeF9eqR3PqR0uSQ6cfXl5mF9eqQ6OSR0tWQ6vvWjKaF9PyW5vCQyNuR6P3Qt7mF9MyW5sCW6O6Q6evRtoeF9PSW5sGd4cCQ6fzRtqGO8sGS49mW6cSX1PTRtaKF9+GW5tGW6faQ6OvVg42F9MWd4MWQ4OmQ6c7RtqmF9+KW5eOW6uSWyN3RtoaOz8CW5f2S1cGQ6ebXrLOA4NuW5f2QyviQ6u3RtrSF9PiW5seW6eOQ6OjRtrCF9MWW5tGW6dGV6eLUs7aP9OCW5sGQ0vqX0OPRtr+F9MCW5sWW6uWQ6dfRtrSF9emT8d+W6fiQ6e3Xl5mF9MCQ4NWW6uSQ6frRtoWF9/mW5+OQ79WX1PPRtqmA+8mW5viW6OKQ6cHUkKaF9OOW5vWW6O6Q6OXXhqiDyuiQ+9+W6cGQ6e3RtqmD1d+T7u+W6v2Wyv7RtamF9PKW5+KW6ceb6OrRtqWF9+CW5seW6O6V2P7Uu6yF9MqW5e2TzdKQ6cLRtoeF9+GW5tGW6faQ6OsQGw+AxfyT6+6W6c6Q6cfWi7CF9OOT8daW6cSQ6uvRt6yF9PiW5sGT8PCQ6cPRtaSF9MyW5sCW6cGU8f/RtqGF9OmW5eWW6dGQ6fDRt6+O3eud9uaW6ciW7cHbtIWF9/mdzcOT8OGQ6f7RtaWF9O2W5seW6faQ6uLRtoWF9eqS/NeT4eSQ6cLRtoKP8uaW5uCQ2eWQ6eTRtqGF9MqW5siW6faQ6OvWi7CF9OOW5eSW6daQ6eTRtoKB5e2S896W6ciQ6cbRtoeF9OSS0v+dw/mQ6cHUh7qA+eqW5s6W6cGWzM7RtqCF9P6W5s+W6f6Q6OvRt6GCyfGW5ueW6cmWxODRtrqF9OCW5syW6fCQ6OTRt6GF9NWW5vCdwd6Q6f7RtrKF9O+W5+KX6PuR6P3VqICF9O+dz++d+eaQ6vvRt6yF9PaW5sGQyNuQ6c7Rt6yO1MOT5OqW6ceX0OnVgL+F9MCQ1uWW6f6Q6uLUoZSF9OeR2vqQ6OKQ6uvWi7CF9+SW5eWW6dGQ6fDRt6+P4NyT8eiW6cGQ68jRtK6F99CW5NOW6teQ6vvbt6yF9+GW5vCW6eCQ6cPRto6F9PSQw/OW6cCQ6OjWj62A7MKQyPKW6eSQ6fLRtouF9OCW5eaW6O6W5ePXv6uF9MCQ7uWW6cyQ6c/bt6yF9MiW5smW6eCQ6cnRtriF9O+W5+1XRE2a/svWiK+F9Oec592W6vyQ6cnXiaGF9MWT1MeT7OCU6tDRta+CyfaW5ueW6cmQ6ePRtqCF9NWW5vaW6O2Q6evRtoeF9PSW5sGQyNuW+OHRtoKF9eqR3PeW6eKW+OHRtqmD0uCW5e6W6cGU7tjbsKKF9MWW5tGW6dGU89HUvqaF9MWS8/CT3NSQ6cLXsoiF9+Gd2dOW6dCQ6fDRtqOF9+CW5seW6O6U89HUvqaF9OeT5sCd48mQ6f7RtqKF9MGW5eWW6dGQ6fDRt6+CyfGW5umcyNSW0s/RtoKB7tOT7uSW6cGQ6/PRtJGF99KW5sSR0O+W0s/Xp6WF9+SW5vSW6O6b78PXv6uF9MWS8/CT3NSQ6cfRtIeF99GW5M+W6cCW3MDRtriF9MGW5uuW6fyQ6cHRt6+A9OCT4/SW6eOU/PbUg5aF9MWR38KQ1+yQ6cLRtoeF9+GW5vaW6eGQ6fbRtoWF9OaW5+6cxeqW4vLRtoKP6PKW5uSW6cSX0OLRtqGF9MiW5smW6euQ6eTRtpOF9PKW5+2d78WW4O/RtoOA7Omc8fyW6v2V5OjRtomCz9GW5tSW6caQ6OjbopqF9OST4/SW6fqQ6uXRtaaA7fSW5siW6faQ6OsQagFEAgQHDE1PM02X0/zWjaaF9MWT0u6W6uOQ6vvXk4qF9OaW5uCdzuSQ6uLRtoWF9eqW5u2W6cWQ6fbRtoOO3P6R2c6W6cCQ6OXatJCD//CW5+KW6ueQ6uPRta+F9eedweSW6fSV/tDRtoWP1e2S8sWW6OKQ6c7UhpeF9NWW5eSQyNua9cvRtqGD0fGW5uuT8PCW8/fRtaeF9MyW5vaW6O2Q6u3Rto6F9M2W5uuW6uSQ6frRtoWF9MWd1MWW6cSWx9fRtrqF9M2W5+6Q+ceW89vRtoOB5e2dwMyW6eOb19TRtqmF9M+W5uuW6cmQ6e3RtoeF9O+X5/uX6PuQ6fTRtoOF9PGW5eOW6eOQ6OjanriCy8qW5sGR1NeQ6drUtYSF9NSW5sGTxcyX1frRtoqF9PKW5+2QxvCU0NfRtoKF9eqdz++W6uCQ6cPRtryF9+eW5t+S7M6Q6eLRto6F9PSW5vyW6ceQ6cLRtoeF9+GW5tGW6faQ6Ovbt5yF9MCR3++Q0smQ6c7RtqmF9O+W5sGW6ciQ6Ojbt5+F9/iW5s+W6fyQ6cHRtb+B6saW5uCQ7d6V9ODRtrSF9+CS2P2T7cyQ6eXRt6yF9PiW5sGW6fWQ6uXRtb+D6uCW5e6W6cmQ6e3RtqCF9NWW5vaW6O1RREvRtomF9NWW5vWW6eKQ6u3RtrSF9O+W5sGW6cCQ6OjUvZyF9OOd2dOW6vyQ6c7brr2B4OeW5tGW6cia0/DRto6F9M2W5viW6dGQ6e/Xl5mP6MmW5siW6faQ6OvWjJaF9P6W5eOW6fCX0/zWjaaF9/mR3++R0tWQ6c7XmaGB58yW5sSR0/qX0OPRtr+F9+OW5umW6ceQ6fDRtaaD0tSQ7M2W6cCU1ufVtZSF9MyW5vaW6eOQ6Ojbt7mCzcaW5sGQ7d6V9ODRtqGF9MGW5uuW6ceQ6OjXpoWF9+GW5sCW6OOayO/anZKF9MuW5+KW6ceQ6f7RtqaD/c+T8cKW6ciQ6eTRtpOF9PCW5fyW6O2W89nRto6F9PSW5seW6eKQ6cLXrJ2F9MiW5vCW6cebwOnRtqWF9+CT8MaW6fqQ6eXRt6yF9PaW5sGW6dGQ6dfWiIyP1deW5sGQ5vWQ6fzRtoaF9MGW5eWW6dGQ6fDRt6+P9dmT6viW6cCWxuXUv72F9PyW5smW6eSQ6uDRtoqF9MSW5sWW6eCQ6OjWj6SD/NmW5siW6eKQ6fbUrq+B99KW5siR0O+W0s/XsJeF9PKW5+2W6fKQ6uXRto2F9PqW5siW6O6X0/zWjaaF9MWR3eST/eqQ6cbXk4qF9OaW5uCT0PSQ6uPRtpOF9PKW5+1XRE2Q6e/RtpOF9OSW5uuW6eCWyN3bqo+F9MWW5P6W6tCQ69XRtJ6F9+mW5sCW6cyQ6eTRtaeF9PyW5smW6euQ6dfRtrSF9emT+/Cc8f+Q6cHUv72A6/eS7saW6eOV8OfVlZeF9MGR3PqR0uSQ6OjUop2D2PyW5siT0MOQ6uXRtaaCzv6R3eSW6ciQ6cbRt6yF9OmW5sWW6fCQ6cfXvbaF9MSTysyQ1fyQ6cLanriCy8qW5vqW6uOQ6dfRtrSF9emc5+mW6cSQ6OjanriCy8qQ+NWT0vmQ6eXUrLuA7cyW5sWR0/qX0uLRtpaF9MKT0eed6PiQ6f7RtpOF9PKW5+2Q1PqQ6eTXuLqF9PqW5eSQ4eKQ6cLRt6GCyP6W5f2W6u2Q6crRtouD2+eR3emW6ceQ6fDRtaaF9OCW5+KW6v2X0OnUoaqF9MySxdWdwuKQ6fDRtaaB7P2W5f2W6cuQ6fjRtouF9OSW5s+W6fqQ6e3Rt6+F9PaW5sGR0O+V/u7RtqGF9eqW5u2W6cWQ6fbRtoOD/9+Q5OKW6v2WxuHRtaaD0PqS0+uW6cSQ6cPRtaeF9NWW5vaW6O1RREvWjZeP4/ic8c2R1+2Q6cfbqo+F9MyW5sCW6O6X0OPXuJWF9++Q4ued1MaQ6cHRtoOOwvac/M2W6cGW5//RtaeA49KW5uOc5dqQ6cLRtoeF9+GW5tGW6faQ6OvRtq+F9MGW5vCW6cGV8PbRtoKF9eqQyfCQ4vSQ6c7bjLSF9+KW5vSW6uSQ6uHRtaeF9eqW5vyW6dGQ6ujRtoeD1dqc58yS89eQ6c7XmaSDyuiW5vqW6fSQ6uLUoZSF9OeQ4NWR0PmQ6eXUoISF9O+W5dCW6suQ6/7RtoqF9PKW5+2QyN6W+ePRtoKB6saW5uCW6O6U3fnanLuF9OCW5eaW6O6V/dnXmrqF9/mT0NSW6eeQ6c/Rt6+F9PiW5sGQ9uSQ6vvXmaWF9+CW5s+W6f6Q6c7Rt6yF9eeR3NSW6fSQ6c/XmaSDyuiW5sWR0tWQ6OTRtoWF9O+W5umdwfqX1sjRtqGB3OaW5tCR0OWQ6eXRtaeF9NWW5vaW6O2bwfzWiYyF9MSR3++Q8/GQ6cfXk4qCzv6R3eSW6ciQ6cbRtoeF9OSW5+6Q2OCQ6fzRtoeD2+KQ2OyW6cGUweTRtpKP8uaW5sKW6ciV2dPRtpOF9+GW5tGW6faQ6OsQGw+OzsmTzvCW6cGbwMPRtaGA49KW5sSW6cuQ6e3RtouF9+mdwMmW6uOQ6c/RtqeF9OaW5tGW6faQ6OvRtq+F9MGW5vCW6cGX0/zWjaaP9OCW5sGd082VwfbRtoKF9eqQ7eiS8uuQ6cPajI+O9NyW5euS/d+W4/zRtoqF9MSW5sWW6eCQ6OjRt6GF9M+W5uuW6ciQ6cLbl5GF9NWW5eOW6fCW2ObRtriF9MGR3PqR0uSQ6OTRtqaF9+KQwOSW6dGQ6uLRtr6F9MOW5uOQzPWQ6e3Ur7KD7vWW5eWW6ciQ6fDRt6+A6ceQ9tKW6c+Q6cHUt7CF9MiW5smW6euQ6cPRtqmCzv6R3eSW6cSQ6frRtrCF9eqTy86W6cGV4eDRtqGP78uW5eOW6cmQ6e3RtpOF9PKW5+2Q2OCQ6fzRtoeCy/acx9OW6v2a8/jRtoaA/NqW5eCW6cWQ6e3Rtr6F9MOW5+2W6fKQ6frRtoqO0+CW5vSW6fCX0OjXmIqF9P6W5uOW6O6W5ePXjpmDy+eW5sGQzMiQ6eTRtoeO3NqW5sSW6cuQ6cPRtqGF9MiW5smW6euQ6eTRtpOF9PKW5+1XNUNRBQZcUlRETzBXjujkge74i+ic0Zjnlun5hO3njcvUi+i/1Kzpnc3+hO3+i+7bi+mz1KzklurfhO7qi+7djcmG0r3ulurahO/5j8fPi+ii0qf9luv4hO39i+35i+m+0YPtlursg9Tgj9r3i+iN1K3rlurSgtjbi+7/i+iW1Kzpk/PqgvTri+35i+iV1Kz/luv3guD7jerWi+i+0o/xlur9hO7qjvP7i+iJ1KzPkOzPj93Oi+3xjcul1KzulurTgeb+jerwi+iZ0YPtlun8hO7fi+73iumm1a3ylurohO7bjdHZj/uC1K/0k/3YhO7Ujef0i+u+1K/tlur+hO7ci+71i+i51Kzqluv0hO7mi+7djey60bjWkNLBhO7bgN3ci+iM1K/sk/3MhO3njt7Ji+uz1KzYlurshO/3jer7i+iZ35/Jlun0hO3+jef1i+ug0qLwlun/gufzi+7ii+u51K3qkO79guDji+35i+m/1KzIkdDggNrxi+7Mi+ug05XmkNHTg9Lpi+3/i+iC1K3nlur3hO7di+7cju290pLxlurbguXui+7YgcmO1K/vlurvhO7ejtf7i+iN1KzYlurshO/3jNTmj9y21KzZluragev6jdDki+u61K/skNfChO7xi+/yi+ia1KzilurzhO7bi+7/i+ih1KzIk/PqhO7bgejigei51KzInOLxgubyi+7Ui+ir1K3kV0dXgdP6i+3/i+u21Kz/lurxgujPgN3Ii+ic1K73lunKhOzJi+zAi+uw1K3nlurahO7Wi+7+i+u41KzxlurThO7xi+7Ni+ir1K3kkdHPhO7Ni+7dje6I35/dluv0j8n+js/3i+ic0qrcndnOhO/0i+7ui+il1KzAluv5g9T/jvjWi+i91K/vlurxhO7ai+73i+i21Kztluv4hO7bjd/8i+in1KzMkOzPj93Oi+/xi+ih1KzIkdP8hO7Ri+7/ge6/1KzMlurWhO7qjvP7i+iZ1K3nndnUgtf2i+7cjc2V1Kzrlur6gPjci+7oi+iM1Kz/luv3ju/zi+7YgMGy1KzulurFhO/0i+7gi+ic05XvlurRhO7ei+7Ti+ij05XsnPLlhO7bjuvsgM+o1K/0k+f0hO7Ti+7Di+mz05bwluraj+jfj/vCi+iZ05DZlurWhO7Ti+3xge6j3qztluragtvci+3/i+iM1Kz9lunmhO/3jerbgeqa1K/0ktzVhO30i+34jda334vnlurahO73i+35i+iM1Kz9lunmhO/3jcH7i+u50o3Sk+L1hO3njNf6i+iW1KzNkt7rhO3+i+7gi+ia1Kzqluv0gNnvi+78jceE34XuksXUgP/zi+7di+uB1K7ilurShO7si+/xSkUQ1KzglurLhO76i+73i+i90o3SnPbXhO7ai+/yjfKI0oP8ndnOhO7ejub4i+ug0qjDlun5hO7qi+7bi+i/1KzBlurshO/3jNfzjdOU34vtkvDBhO7ui+7DjNSn0pTSlun3guXMi+78je6I35/dl+vhhe/hge/pjNaT35/dluv0g9DogfbJi+mz0oP8k/fqj9zJgMXeiumm1a3ylurehO7mi+7ui+mz1KzklurfhO7qi+7dgM+50LbSlurihO7bjeXKjveu1Kzqk/f1gsvSjePli+il1KzYlurshO/3jvP7i+m30bjWkOb2gunzi+7djeC40ZX9lurahO/0jdbHjea80bjWkdPygunzjef1i+ic0q7rlur4hO7djf//i+iq1KzBlurshO/3gfLRjemg1KzBkO79ju/0i+35i+il1KzAlur4hO7qgMn4j/KG1KzxlurOhO7ci+/yjcev1KzqkvfVhO7Wi+7Vi+i21KzYlurshO/3jNT5jvW61KzJkdP1hO7Ri+7Ti+ij1KzBlurxhO7xi+7di+iV1K3nk+L+hO3ni+7Xi+ij1KzAlur6hO7Vi+7mi+i21K3kV0dXgs3ii+33i+ir3rDElurShO7ai+/yi+iw1KzMlurqhO7bjvfsi+id1K3qkdP1gPbPi+7djc2V1KzrlurfguTogN3Ti+m/1K/ulun/hO/5jd/8i+in1KzMkOT7gurQjtXji+ug34nhk/7FgeP0i+7Xi+m/0pDElurdgPTNju/Ui+i+36TJlurxhO3Ki+3Xi+ql1KzBlurshO/3jvPfjsyf1KzIkPv9jvnmi+7YgOuA1KzAlun8hO35i+34jdm91KzzlurfgfDEi+3hjNGy1KzCk+f0hO7Ri+7Ti+ij1KzBluv0jujkge74i+ic0oPvkMXvgevqi+7cjeGX0KTPlurehO7fi+35i+iM1Kz/luv3jujkgc7+i+ic0onBkNv6hO39i+35i+mz3q3ykOPyhO35i+7Zi+i21Kz1lurdhO3njevZjey61KzxlurThO76i+7Ti+in1Kziluv3gOvTi+7Qi+iU0onBlur4hO76jdPGi+u51KzOluv0hO7mi+7djvGt1KzInOzkju7+i+7cgem00rb4ndDXhO3njcj4i+uz1KzYlurshO/3SkNRjtqa0anplurihO7Ti+75i+i/1Kz5lurxhO7bi+7ci+mz0a7jlurdj93Ni+7kjemt1K/slurbgNjvjdPmi+i/1KzBlurshO/3i+7xi+iY1Kz5lurbjujkge74i+i+05Xtlur5hO3+i+7+i+iR1KztlurkhO7bjcvpi+i91KzJluv0geXggNz0i+ic0onXk/7ihO7Si+7ci+iY1Kzpluv0g9XPgfnggf+Q05LkluregNrUi+3gi+iS0qrcndnOhO7Si+7qi+mw35/elurshO7fi+36i+m+35LylurWhO7Ti+7gi+iY1KzplurThO33jfTDi+u71KzMlurxjs74i+/+i+iS1Kz3lurehO7si+34i+mw05L7ncPJg9XPi+33jeyD0r3qkPv4gNHci+7dgMCD1KzJluv0hO7oi+7djcmG1KzBkObGgMLhi+7ki+iY1Kziluv3hO7mi+7djNO+1KzClunngsH9i+34i+iS1Kz3lurShO/0gejigei51KzIkM/ShO74i+7ZjNO50bjjlurahO7Oi+7PgfGA1Kz0lurLhO7si+/xjv+f1K/tkODygd/ii+7ci+mz3qr3nOr+hO7bjNfzgeqa1KzBlurshO/3SjJfSgRTQ04OV1EuRYvP5IvJ0oqzmcvT9Ij364z3+orXz4qzus7n+oPT7Iz344zywIqyts7n5oj0yYjA7Izy14yiv87k+oj0/Iz0x4zz5I6prM7k/4/N7Yz05Izx4o+kjs7m+Ij374z34ozx6oqyu8vx0I7N34z0xoro9oqzoMvwzIj16oz0z4rD7o+vks7n+Y3E3Yz01ozx44CklcnZ94j0wIz08Yzz6o67jsju0Ij0zYz3zIzw8YqxhM7l/Yj0yYnizYzyz4qzmM7n34j06Iz16YvO/YqzkM7k94j0zYz07IrK24+lks7n24L06Yz0/Izy/4+kjs7n3oj15ovP5IvJ0oqzmcr9zY31wIz0xonvxIyPpM7n247S2Iz05Ir00oqzic7n7Ij15Yb1y4jGyYqzmcTGzo7PwYz16Yzy4oC1ps7n24/I2Iz07Inl0Yqytsna5I3iwoz0xoby5oqzo87n4o3j3o31/I3z/IyCuM7n4Ij0zYnizYrL0IqzmcvL2oPO7Yz05Irq84qziMj2/Yj04Yz044zywYqzsc7n/oj39Yz16YzxzIqxrs7lxoj274z0xonW1YqzoM7n4Ij374z34or24IqznMXA/oj0w4z36YzyzoqzuM7n1Yj08oz07Izz6kseFcv104j364z37Izy8Yqzs8jGwYLoxYz0xozw+YqwiM7lyYj21Iz36ozz6YqzmM7n1oj06oz34ozy/4qzkc7n8Yj02Yz08Yzz6o67sMvwzIj064jA+IfY/oqwpcvm0Ij06Yz16Yzx6oqzscrv8o3j3oz05InD/4++ts7n1Ij0yYng3Ijj7oqznMv/94Lj9Iz3+ovO14qzs87n6oj044z0wIzy5Yqytcrv8o3j3oz05Ifb6IGjvs7n0ozX3Yz044zx6YqzqM7n8Yj0yYz0w4zz6Yqwtc7n84z84Inj0Yzyx4+3vMjc04j0wIjR0ozy/4qzqM7n8Yj0z4z05Yzz6oqzpM7n24j164b12ozy14+kjs7n24L08oz07Izz5Yqzn87m+Y/J+oz04Inl0YqzmcTn4Ij044z15Yzy5Iqytsnc+Y/P3Yz0xorlz4yqns7n24j03Iz01Izy8Yqzjs7n04j0yYry0ojq0o6wjs7n0oj0/oz16ojo0I+7vM7n243x/In27Yzy5IGks87n8Yj0yYz0z4zyx4qznc7n+oj15ojK04fb24qzmcnd4IzA44z014zy5ICzos7n84j0x4z0+YzyyIqzn8r50Ij0xIz0zozy4oqzuM7n5oj0z4z05Izz6Y62lsTB8Yj0zYfU9YjZ6Yqwpcve7oj37oz0/4zy1oqzrs7m90lZRYz07ozy1oqzuM7n8Yj06IrV3IbuyoqzmM7m9I7w1ob18ozyxo6pmcr88Yj344vI9InWxYqzu87n94j37Iz0wIzy5YqzkM7n7Ij15YvN6IjE+oqznMnb4Ij07Iz3+ovO9IqwvM7m9IPd74jh04zy8YqwvM7m9I/M8Iz34ofF4oqzv87k/on18431/Izy9YqzmcTn+4zd7Iz0z4vJ5I2Ijc7n247k24rl0Izyx4G1ncriw4j0zIrl4Izyy4qzkc7n8Yj06oz01ozy8YqytcXPxIj08Irl4Izy7Iqzl87n5Ij0wIbjyovM6oqwpcvRxIj35oz34Izy7oqzn87n7Ij37Iz34Izx4oqytsjjxI7l64vI9InWxYqzmcv/94Lj9Iz3+orR/4qws87n7I3j3oz05Izz6YqzpM7n24zA44z014rj4IqwuM7n7oj0zIz0x4r50Yqzus7ny4j0/oz16onk7YGTu87n24Pd74jh04zz6YCxn8jX/oj0yYndyYnU8I+piM7n/Yj15orF54zy/Yqzncr9243d/oz0xoby/I+6p87m94/I8oz0z4zx6oqzs87n8Yj0yYz0z4zz5I2Iu8ncz4j0wIz37Izx44qzpM7n3Yj16oz3+on/6YqzlsrQ74j09oz0zozy54qzl87n4Ij044z16k1fSo6Gs8v76oj0yYvI9Izx4o+kjs7n3oj35Yz324zw7Iqzu87n94j37Yz01ozy8Yqytc7n5oj0yYjA7Izy14yiv87k+oj0/Iz0z4zyx4qytsjC0oj06oz0wojH7I+vqM7k/Yj37Yz15IrD54qzos7n+oj0wYrw34vO+46os87n34zB44no94zz5YqwpcjI/Yj37Yrl4Izy7o+kjs7n+Y/KxobV1Izy5IGwhc7n1Ij02Yz08Yzz6oqyu8Tm1ozAxoz0x4rc9YqwvMjv+Ij0zIvN6Iro9oqyus7m+YPd/4rK3YnkzYqzmMnc+Y/P3Yz0z4nC0oqwts7k/oj16o31/I3z/Iycv87k+Yj37IrRz4zy5Yqzos7n24zB44no94zx+oqytsjI/Yj364z094zywIqzs87n847b+IjN1ozyz46bus7nyo/N7Yz0+ozx44qzpM7n3Yj15YjV3Izx4Yqwu87n6o7RwIz05Yzywo6Gs8v76o/N54z0zIzyx4qytsjI/Yj37oz35Izy94yCuM7n4Ij0zYjB7Inu94y/tsjm/o794Yz16Yblyo2Ntc7k547z0Iz37Izy/4qzic7n7Ij15U1ZSobm34qzuMrQ74j09oz344zy94qwts7n243Gz4nx54jx0Yqwtcna6Ij074z0zozy4oqzus7ny4j0/oz16ovJ5I2Ijc7n24LjxYvK6ozyx4qyts7n3Ij0xoz34Yzy442Kt8vwzIj064n9+Yn2yoyPjs7n3o7u3Yrb8ozy/Yqwu87n6ozry4bj+4zy44qwvs7m9ILo/oz044zyw4ywic7n+I7S7Iz36Yzy1oqzrs7m94399onwyozyx4y2nc7n4oj08oz0xorOyoqwpc7n4oj0wYj61ozx5IqwvM7n24j0wIz16YnvxI2Ijc7k94zu34n844zx6o+CoM7n0Ij06oz0w4zy54qzs87k94j0yYz0z4zy8Yqytc7m+Y3p54fK+Yzz6YG1ncju84j014z044zx4oGfhc7n1oj0wYz07Izywoqzs87n/oj16oz3+onv4IqznMne9Y7PwYz0yIzy+Y6wjsvC6Yj08Iz0zozy54qzl87n4Ij044z16ofb6Iqzs87n3oj06Iz07Izy+4qzn87k547F6Iz0/Yzy54Gat87n/Yj37IbjyovM6oqzu87m9I/N54jgwobm34qzuMrQ74j06oz01ozy8YqytQ87CEdXEx8ZSlUISgpaA0oJGg9XXU2QzMiX0uLRtoeO3/OW5uuW6O6U/NrRtrqOy9eW5tCW6O6W+ePVrpCF9eqQ2POQ4/CQ6cPRtoSF9eedxseW6cSW79PRtrSO1OeQ7PqW6OKQ6cLXp7yF9OST8MqW6ciQ6fDRt6+D/OaT8MqW6dGQ6c7RtoaAz/2Q5faW6v2U3evRtqWF9M2W5uWW6euQ6c/RtqKF9MuW5vqW6euQ6OsQGw8FHV8XBgtXUk2W4M3UoYCF9OeT58qW6eGQ6eXRtoyF9MCW5sWW6uSV/8zRtoqF9PKW5+2QzMiQ6eTRtoeD0PqS0+uW6ceaw/HblqCF9MGd1diW6euU4cDRtoKF9eqW5vyW6cGW4eTXiaGA4NuT8MqW6cCa6dbRtryF9+CW5sGW6eOU7MjbrI6F9MyW5vaW6O2X0uHXmbeF9/mdzt+W6u6Q6fPRt6yB19GdzeKW6v2X0OnRtomD1/yW5euW6faQ6cnRtryF9MyQ6u6Q4OmQ6cLXmaWF9+eW5tGW6faQ6OsQGw8FHV4FBgYHSlVRjNO+05fclurbgs/Bjf/7i+mz0b7Alun5hO3xi+7qi+i21KzIlurahO/5EwpCFYqzmc7k3Yj2y4z2yYzw24qxv8La/Yj05Yz0wozy94aOvs7n3RAQVRKW6cGQ6sHRtIGF9sqW5NyW6+ec1OHRtqeB7tOT7uSa1OaQ6cfRt6yP9dmW5e+c6PCQ6fzRtoOP9P6W5uuW6OKQ6eXXsJeF9+CQx9uc9c2Q6c7RtrSF9emS0v+dw/mQ6vvUt4iF9PuQ5tuW6ceQ6OjUh7qA+eqW5s6W6v2UytPRtqaF9+qW5vCW6euW6d3Rt6+F9MKW5s6W6uaQ6eXUmo6F9PyW5uuW6cGQ6c7RtoKF9MGW5uCW6O6ayO/VooeF9Oec5vqW6emQ6cnRtryF9MyW5vaW6O2V+8/RtaGF9PSW5seW6eKQ6cbRt6yF9PaW5sGQyNuQ6c7UhpeB6OuW5f2W6cuQ6fjRtaWF9O2W5seW6fSQ6fPRt6yF9eeR3++Q0smV5OjRtoyDzduW5eSW6OKQ6vvWjaGCz9GW5sGS3OuV9fbRtoaF9PyW5smW6eCQ6cnRtriF9O+W5+1XRE0QAF9QFRdElurmhO7bjvrDjcSl1KzIkvLjhO7ai+/yi+q01K7alujrhO7egfnRjNaw1KzMlur6g9f1j/vsi+iW1KzilurTgvTri+35i+iM1Kz/luv3gtPCi+7Mi+i+0qrclun+gs/BgfLRi+ia1K3nncj6gPTbi+7Yje6I1K/tkMvBjvLXi+7djNGT0bvflunngPDQi+7Qi+iU1Kzslur6hO7mi+7bi+i+1K3nnOr+hO7bjtzRi+ug05Txlun/hO7mi+7Zi+ir3qDTlurShO7si+/xSkUQVEVRFElPRYrJ2Yzy14qzn87n4oj0wYry0ozx7Iqzrs7n8Yj0yYz0x4zz6YqzpM7n1Ij37oz0z4zy8YqytQ9KVwgdUA1XUk2Wx9fVmruF9MSW5diW69yQ6/7RtIaF9MyW5vaW6O1RREtRXxUEV1FXguXVi+77i+iU1K3nkOzTgfnMj8H4i+ic3o3jkvDbhO3nWYzyzIycqMXH+Yj0/oz344zy+4qzn8Xh34/I9Iz05Izz6Y+ut8jC0oj0yYbj44by44qwlc7k2oj30Iz2z4zw24qzkM7n7Ij15Yj8wYzyw4CSi87k/o786oz0w4zz6YGTu8jt4Ij0wInA6Yzx5Iqwpcnb6Yj0xIz0zozy54qzl87n4Ij044z16k1fSg9bWUwKMg4bEwMQSlVRjvWy0pPqlurehO/3i+7xi+iY1Kz5lurbgffqi+7ci+mz0ZzclurihO7TjdPCi+i20bX5lurShO7ai+7xi+u41KzYluruhO3mi+/xjNK40brDlurbjv7kjcHpi+iV0qrclurThO74i+7sjdm91Kzzlurfg9f1jsLai+ug1K3nlurShO74i+34j8a20rbUlurSgNnvi+7ii+iU1KzZlurThO76i+7Ti+in1Kziluv3gffqi+37i+iN1KzJlurxhO7Ri+7Ui+uw1K3nlur3hO7fi+7si+ic0rzVk/3MhO7Si+7qi+mwFQFEEwIbBgMmGAYQEUsIFcv69Y7L64z0w4zz6Yqwtc7n84/N54rPzozyyIqzpsXO9Yj044z01ozy8Yqytcv+6oj0yIn3wozy54qztc7k/4j02Yz084zx+4qytcjt4Ij044z0zozy7Iqznc7n8Yj0yYz0x4zz6Yqztc7n34j0+Iz0z4zy8Yqytc7n5oj0yYbk+Yrd8oqzmcjh043j3ojb44zy44qwvs7m9I/O7YnizYvLxYqznByF9M+W5s+W6f6a6dHRtb6F9MyQyfCdyeOQ6f7RtoeF9P6W5uuW6O2Q6fTRtaGF9OeW5siW6eKQ6uXRtp2F9eqTy86W6cSW5cnRtquF9MOW5uKW6O6U3fnUqbGF9MSQw+aW6uCQ6crRtouF9O+W5tGW6faQ6OsQGw8AHAUUCyEaGgISBEsIFcv69Y7L64z0w4zz6oCzvMjt14j0yIz15IrO+4qzqM7k/oj23IrI+4zy94qwvs7n34j044z15Yzyz4qzmM7n34j06Iz16Yzz5Iqzns7n84/I2Iz07ozy44qyus7n0o/Lxor1zIzy5I+Djc7ny4j37Yz01ozy8Yqytc7n5oj0yYbk+Yrd8oqzmcjh043j3ojb44zx+ljRtomF9MyW5e2QxvCbyeXRtoaB0tCW5vSW6d+Q6OjRtq+F9MGW5vCW6cGV8PbRtoKB19GQyfCW6cSW4/zRtqCD0uCW5e6W6dGQ6fDRt6+O/MSW5uuT3e6Q6uXRtb+F9eqd4MWQ4OmQ6cfUvqaF9MyW5suW6eSQ6vrRtoqF9OSW5s+W6fqQ6e3Rt69EWUkWD1sYAQtRUkvRtr6F9MWR3eOW6cuQ6cfUoIiF9MWc8fyW6cSQ6evRtaaF9eeT/sGc6PWQ6cfUoIiF9eaW5sGc6eGQ6f3RtrqA49KW5e2W6O6WxvbRtoKP9OCW5f2Q38mW59rRtrqF9NWW5vaW6O2WzdTUnrKA4s6W5sSQ+P6Q6fjRtouAz/2Q5faW6v2a6NvRtayF9eqT1MeT7OCV/8zRtoOD/OaQ2eOW6cCX1fDVrpCF9/mTyeSW6faQ6OvRtomF9NWW5eWW6O6WzdTUnrKA4s6W5sGR0O+a6Njbob6D/OaW5uSW6uaW4sDagp2F9/mQwOSW6u6Q6OjUhIWA8eST8MqW6cGW4eTXiaGCzeKT8MqW6cCV/tnakaKF9MWS0+uT9fCQ6vvXsoiF9+eW5sWW6euR6P3Qt7mF9PaW5sGS38aV6MzRtoOCzvOW5v6T/taQ6eXRt6yAxsmW5f2R0fiQ6uPRtr6F9MGW5vaT4u+byfrRtoqF9PKW5+2W6sSQ68XRtJ6F9uuW5NOW6cSX0MjUoZSF9MWT8MqW6v2V89HRtqCOy9eW5tCW6O6bzuLRtqWF9+CQ6/mW6fiQ6c/RtqeF9OSW5vyW6ceQ6vvXvIqF9+qW5tGW6faQ6OsQGw8FHV4XRVVXjfTtgeiN0IDwlurbj+/2i+77jv+L1K/0luv0hO33i+71jNGy1KzClurVhO7kjeXTi+i61KzAlur/hO74i+7Ni+ir1K3klurRhO7Li+7pi+i90o3SnPbXhO7bjcvpi+i91KzJluv0hO/5i+7ui+ic0o3SlurSj8jWjt7Ji+il1K/ulurzhO7di+7qi+u51Kz1lurdhO/4i+74i+u70a/MkOfjhO7ii+7Ni+ir1K3kk+/qgezwi+7/jeKn1KzilurThO7xi+34jcmG3rDElurShO7ai+/yj9yi34bwlunngujPi+7mi+io1K3nk/L3jvnmi+3hj9Sc1Kzpkt/xgfLqi+7Ti+ij1K/0lurihO7Tjef0i+u405XslurnhO3+i+/xj9a+0brDluv0j//Ii+7Sj/Sy1KzilurThO7+i+36gMCD1KzxkvDBhO7si+/xi+ih1KzIluv5geP0i+7SjdGC1K/slurbhOzei+zPi+qZ1K3rlunngur9i+7YjtiI1K/nlurThO7/i+78i+iS1Kz3lurShO/0gM7uj8Oz1KzIk/v4gsHGi+7cjeS40qXgkdDQg9f+i+7Yi+iY1K/slurLhO7si+/xjcmG3rDElurhhO7di+7djsSR1KzxlurghO39i+35i+mz3rvEkdT3gurdjNLgi+ic3rjRlurghO3ngMn4i+iU1KzplurVhO7gi+73i+mwFQFEFgNDBE1PSozy+4qzmcvzxYj0yYjs/ozywIqzmcnd7Yj06orl4Izy7I+kjs7n0o7RwIvP44zywoqzmc7n2oj15ojs/ozx+oqyu8r9wYj0/ora1ofCyYqyus7n0oj0yIz0wozy54qyu8jp44381offxInr5o+pj87m+Ij0z4z0/4zyzo+7hs7n84j09Iz0wIzyz4qzrs7m947J0Iz054r00oqwvMjGwYLoxYz0z4zyx42JjM7n7oj15ofW54joxoqznMjhz4j37IrV3IbuyoqzkM7n2o7w74ru9ozx4oqzkMjI/Yj37Iz16of0woy6sc7n243g14z3+ojszYqzlM7n04j044z344vJ0oqzmM7m9Izqwoz34Yzywoqzs8ncz4j374z34ojR0oycqM7n3o/P7Ing7Yzy5IyCps7n34j06Iz0wozx4oqzic7n7Ij15U1ZSgwbXwoQDQ+F9+mW5umR0O+Q6c3Rt6yAxfyd1MWW6cGbzuLUoZSF9/mdxPOd3tyQ6f7RtpOF9PKW5+2Q1NiQ6dbRtoWDydqW5tCW6cCW4MzRtoOF9+mW5sGW6ciQ6cbRtoeF9OSW5+6Q+OOQ6fHUt4qOxsGW5sGdyceQ6cHalKKF9MyW5vaW6O2W1NjRtpKF9OeQ4NWW6fCQ6cHRtqCF9MSW5+6Q1NiQ6dbRtb+CyNSW5uuW6faQ6efRtrKD5eOQ/NyW6c+Q6cHXuLqF9PqQ6PmW6cyQ6c/RtqKF9MuW5vqW6euQ6OvWi7yF9NWW5vSW6uSQ6OjbsKKF9/mT3/SW6uaQ6fDRt6yP1e2S8sWW6v2WzODRtqWF9+CX5/uX6PuV6M7ahIeF9PaW5sGW6u2Q6cfRtb+D0eKW5ueW6uSW1+zakayF9MSW5u2W6uWQ6dfRtraF9/iW5+2R1dCQ6e3UoZSF9MWdzdCT/duQ6cnRtryF9MyW5+6c6eSQ6cfUgqyF9+eW5sCQ5e6W4O/RtoaD0eKW5eCW6uWQ6dfRtrSF9elXS00WAFcQSlMQ1K7Pluj2hO3Yi+zPgM+z0JnGlurbg9LKi+73jv+L1KzNlun3gd7Pi+7Ni+u41Kzqlur3hO3/i+7Ni+ir1K3kneLHhO3xi+3Ri+uW1K7glujVhO7ai+//gNOZ1KzNlurRhO7ki+34i+qJ0LbIluregurQi+34jcmG0aTmluregNLbi+78i+m/1Kz1lurdhO7Sjefui+uz1KzAkOHMhO74i+7Ni+ir1K3kndnChO7Wi+7VjtOy35vVlurihO7Ti+7ki+iM1KzindXJhO3mi+7Ui+id0anpkPrGhO75i+7xi+u41KzYluruhO3mi+/xi+iM1Kz5luv0gv/9i+38i+iY1Kzilurdgevqi+7ri+it1K/klurbhO7aj+vSj/m01KzNkdbKhO7xj9npi+ij1Kz8luv0gv/9i+71i+uw1KzIluregfTKi+77i+iU1KzplurVhO7gi+73i+mw3qzzkPn5gevqi+7di+iY1Kzilun3hO7bi+3hgeiK1KzQk+/qj8nvi+7ui+ic1K/klurbhO75i+/ygei51KzIk+/qgtXTi+7Ui+ir1K3kV0dXAQYbCQNBLwxcQ0EDV1FXgOvTi+36i+iY1KzplurTgsvSjNf7jc2Z1KzBlurshO/3jNT5jv6X1KzInPrkgsHvi+7djNGf1KzBluv0g9f1i+7Xi+iV1K/kluv5hO7mi+3/i+iY1K/vlurShO74i+34i+m/1KzOk+vohO79i+7si+ih1KzOlur5hO73i+3/i+iC1K3nlurohO35i+7/i+iw1KzMlurqhO7bjsPSi+ic05Xmk8bchO7Si+7qi+mw0bX5lurahO7xi+7Xi+uw1K3nlur3hO7fi+7si+ic0p33lurigur9i+3hj+yV1K/vlurihO7Ti+73i+iM1Kz/luv3RUNXDgYdCQUAeUIUGAoZRVVXjvPzjde+1KzNkdP1hO7Ri+7Ti+ij1K3nkMXqj875i+7dgcm00LjMlunng9Poi+77i+iM1Kz/luv3gujTjvnKj8e51KzIkdPYhO7SjNfzj/yY0p3plurghO7xi+3xi+ic1Kztlun8gsj+i+3yi+iU1KzplurVhO7gi+73i+mw0Jv8lurxhO7qi+7bi+i21KzgkdH+gsHqi+7/i+mz0YHHlurbj875jeTmi+ic0Krlk/3shO7ei+7Zi+u41KzYlurshO/3jNX/gemD3rv1kNX5hO7ei+/yi+uw1KzgkdP1gtXTi+7gi+ic3rz3kMXvhO3ngMXei+iN35LylurihO7Ti+7Mi+iU1KzplurVhO7gi+73i+mw3rLZlur6gs/Bjubzi+i+0onvlun6hO7Wi+7Vi+i21K/tlurahO7vi+7Ui+ir1K3kV0dXAQYbCQNBOxlbVFRET0mS8/eW6eubwOnapqSF9MyS0u2W6uCQ6uDRtraF9MSW5viW6dGQ6fLRtb6F9emR3OWT/8qQ6eLRtaSCz+ec596c/vyQ6OjXsIuA49KSyeSW6cGX0OnRtomF9/mQyfCdyeOQ6f7VgbeF9PqW5eaW6uOQ6fbRtqaF9MKW5umW6eSQ6c7Rt6yF9PiW5sGc+f6WxvPRtoOCy8qQ58uW6cCV2dPRtpOF9+GW5tGW6faQ6OvRtamF9+CW5uSW6caQ6e/RtqaF9MSW5+6W6e2Q6cPRtrKA2cqSy8OW6ciQ6fDRt6+A7fSW5sCW6O6W4/zRtqKCz9GW5sGQ+dyV/tDRtrqF9OCW5viW6cWQ6e3RtoOF9MyW5vaW6O1RREtRXxwEV1FXhO7mi+7djvWe357MlurahO/0gObci+i20o3SnPbXhO7Si+3xjfKC1KzFlurqgs/BgfLRi+iV1K/kluv0gv/5i+7rjdSQ1KzBkuTLhO35i+7Ni+ir1K3kncHKgsLli+7/gOCd1KzilurdhO74i+7cjdWF1KzZlurdhO7ii+7Vi+mz0LvUlun5hO7Ti+73i+u51KzOlur4hO7ajdPCi+iN1KzOlurihO7TjejJi+u51a3yl+vhge/SgNzZi+iv1KzIlun3hO7bi+7cjc271K/plun8hO7vi+/yjNSN1Kzik/3MhO7dgej8i+iV0orZlunngsv8i+77i+u51KzGlurkhO7Si+7qi+mw36rMkOPzhO7bju/UgNqY1K/0luv5j+bai+73i+qJ0a/MlurxhO/4i+7UgMqz1KzplurbhO7Si+7ci+iY1Kzpluv0hO/5i+7ai+i01Kzilurzgs/BgfLRi+iV1K3nlurchO7bi+78i+u71KzikOzPhO7si+74i+m/1K/0ncHKgfrBi+7qi+u50oLYndrUhO7di+7ki+iU0aTXlurWhO7Ti+78i+iS1KzzlurxhO/3i+7ui+ic34vwkunMhO3njuPyi+iU1Kz5lurdhO74i+/yjvWe357Mluraju7+jf7Oi+iV1KzJlurfhO76i+/ygeih0qjRluregsv8i+38i+u41KzYlurshO/3SkNRCwEAVQ9cV43A5oz35IzyxoGYms7nyo3j3oz3+ovL6Iqzk8XF6YPD1Iz0/4zy1oqzrs7m94j09Iz0xor24IqzmcvT9Ij364z0x4zz6YG7mM7n8Y3s5Ynp94zywI+3ucTh+Ij0zYns6onv94qzu8nc0Y/P9Yz0w4nuzYqwvM7n24j064fywoj33oqzncjByoj0wIz08Yzz6o+3ucTh+Ij0zYns6onv94qzmM7m+Y3YxYz01ozx5Iqyus7n247l74ru24zyz4qzmM7n34j06Iz16Yzz5I+ng87n/Yj374z15Yzyxoyiv8j9xoj0wIz08Yzz6oqzqs7n243s5Ynp94zyw4yuqMjpxYj39Yng3Izy4IqzqMncz4j0x4z0+Yzy5IqytsvK1Ij0yYf8x4zy7I+rtcv66oj0zIrRz4zy5YqzuMnazYj01Iz01ozy8Yqytcri04j0xIz0zon25oC1us7n343s5Ynp94zyw4y5qsXU1Yj39YvO/Yn984qzps7k/oj09Iz0wIzy5Iqyts7n5oj0yYz27ozw1Iqxqc7n0o/N54jgwoby14qzps7n6oj044r+/Yzy5YqzkM7n7Ij15Yns6onv94qznMj2/Yj36Iz084zyzoy5os7n+I3j3oz3+orX4Yqzv87k/oj09Iz0wIzz6oqzqs7k+Yj064nA6Yzx5IqwpcXM2Ij354z16YzywIqzs87n84j09Iz0wIzyz4qzrs7m90lZRQwdWw1RUkvUq6WF9P+W5seW6cGa6eLXvI+F9MSW5+6W6fKQ6cfUq6WF9MWW5+OQ+P6Q6eTRtJaCzeaQ9/6W6eKQ6OTRtb+B0dGW5viW6fCQ6uvRtoOF9MyW5vaW6O2U6tDUop2F9MWczPeW6euV9OHRtoKO1MOW5sSQ79WQ6uLalqGD/v6W5sSW6O6X1efRtqmA6eOW5sCT0vmW6vDRtoWA4N+S9+mW6cSX1dbRtquE9f+X5/uW6fKQ6cfbsqCD/e2W5f2T2dWQ6ujRtaaF9PSW5e6W6cGU88fXmaSF9MOW5viW6cmX1dbRto6F9M2W5uCW6c+Q6fzRtqmF9emR2uGW6euV9OHRtoaF9+mQ2taQ4d2Q6eXRtq+F9+GW5+6W6fKQ6cfUq6WF9MWT3fmQ6vaQ6eXRt6yP3vOW5uuT9OeQ6cfUv72A6/eW5f2R1fOQ6uPRtpOF9PKW5+1XFUNRDlsFFRcdVxhHFwAGSlVRgMOn0Ln5k/zQhO7bjvrDjcSl2JHulur3hO7fi+7si+ic0bjWmtf8hO7aEwEGBRTRtoqF9epEgcHAgfX9jNG41Kzqlun+j8zpjsLQi+i+0qjDlun/hO7Li+7ki+it1K3kV0dXFF0bDQhRUkvanbiB4fST8MqW6cGV/dnXmrqJyeOW5u2W6cWQ6fbRtoOA4Nua2+aW6cAIBhxfSs7n0oj15l6Txtqa8ufWj6aF9OeW5eSdy/OVxcrRtqGD8M6W5eWW6dGQ6f7RtrKF9elXS00GWhUWGgYQDQ+O3/6S8/CT/8qQ6cfUop2D2Pya2+eW6e2Q6cPRtrKF9MWT8t+a1OaQ6cZJWVgLCIj0wIz16Ynm2IyfoM7n3oj374z344fQ9I+flM7n2oj05Yz34ozy1oqzrM7k5oj0wIz0/4zy94qytQ9KVxhHBAMUBR9RUkvalLGA2MiW5sCT9O+WzM4D0YPTnPH7hO7Li+7Ui+iZ0qLolun0hO7Ti+73i+u51Kz5lun0hO/0jvPzj9yw0Lfilurfj8zpjsLQi+idTF4PEgUIhO7Si+7qi+mwFQFEBlkQAwgQWE1JSoyWkMj2/Ij374z34ovL4oqzmM7n34j044z094zx6Yqyts7l3Ij21Iz3x4zyx4yWkMj2/Ij0yYz01ozy1oqzkM7n7Ij15U1ZShxBDQ1VUhlET0mT+8SQ+OaQ6uHRtaeCzeCW5sCW6cWQ6e3RtrKF9+qW5+6W68aQ69rRtYKF9MST+8SQ+OaQ6cfRtpOF9NWW5siW6faQ6OsQGw8SHQ4YAisQDR9RUjIQBR1UQo7M04z0xob+3YqzmM7m+Y359on9zozywIyVvM7ny4j37Yz15Yzz6oqztc7n34j0+Iz0w4zywIqzlM7n04j09Iz0xozw7oqxi87l64j0yIz16Ynz9Yqzs87n0Yj06oz0z4zyx4qznc7n+oj164np6Ir79Yqzmcne9Y3Yzoz3+ozy7Iqzk8Xe+oj02Iry0ozy8YqzvM7m+Ij0z4z07Izy7oyPlc7n0oz62Yz35Izy1oqzrs7m947M04z0xor65Yy/vc7m9Iz83oz0w4nrzYy3v87n3o7S7Iz36Yzy94qzpM7n3Yj0yIz16YrX8oyCpsXr54787Yz34ozyz4qwtcjY+Yj07Iz34YrOyoqznM7n34j0xIz0zozy7Iqzus7ny4j0/oz16obz7oqznM7m9I3P8Yr38Yzy5I+ng87n84j0yYz3+orN7YqzlM7n047L64r44ozyw4ypqc7n4oj0+Iz36ozyxoqzmM7m9Izz1oz05Ir134qwts7n043YxYz01ozx4oqws87n7Ij044nA6Yzx5IqzkM7n7Ij15YrRz4zy5Yqzncvq5I39wYz3+l6Q6c3UhpeF9+qW5eSW6ueQ6uPRt6yDxeSW5vqW6cWWz+LRtpOF9+GW5f1Gi+7XjNSu1K/tk/3MhO75i+/yi+ih1KzIkNLBhO7bjvfsjfKs1K/slurehO7ajf/7i+iR1KzAlurxhO7Li+7qi+mw0ortlun0hO7qi+7gi+ia1K/0kdHPhO7ejcHQgMGy1Kz/lun+hO7bi+3xjvW70qfflurShO/0gMfzgPi71KzNlurihO7qjef1i+iS1Kz3luv0ju/hjNfei+iV0afzlurngujPi+7ki+iZ1Kzplur6hO7fi+35i+iM1Kz/luv3gOvTi+7Qi+iU0onBlur4hO76jeTmi+i91K/ulun/hO/0jcj4i+uz1Kz5kdH+gsHqi+3hj8C/1KzZnOz4hO7Yi+34i+ih1KzOlur5hO/0i+7gi+ic0pTSlurbhO73i+7Zi+it1KzIndTIhO7xgc3bi+iZ1KzMlun/hO7Li+7qi+mwFQFER1tHUIrM3IzyxoC/gs7n2oj164z04ob0+Yqzn8XV8ozhxIz15Yzz6oyQoM7k8Yj0/oz0+4zywIqwv87k/47w74z0w4zz6Yqyu8nb4Ij0zIz07Izy54qwvsjhz4j0wYz07Izx44qzvM7m+Ij39YnYy4jR0oqznMr50Ij37Iz0+4zywIqzu87m9Ij09Iz0xozw7oqxi87l64j0yYrwzYr8y4qzkM7n7Ij15YrM3Izyxoy7usjr/4j0zIrb3ofb4Iqzn8vq9Ij0xoj8wYzx+oGUvMr9wYj08Iz094vJ0oqzmM7m9I7L64r44ozyw42PrsXF4Ij0yYrCxozy5IqzmM7n1oj06oz34or00oqzic7n7Ij15Yr65or2zYqwpcjE4oj344z08Yr4/Yqzus7n2oj15ojS44vIzYCrus7n3o7b+Iz34ozx7Iqzrs7n8YLw6ojIxozyz4qzrs7m94zxwYz0y4zyzo+qksjj/Yj0zIrRz4zy5Yqzncvs4IPG4Iz37IrW+Y6Gs87n3oPN6Iz014r774qwvM7k/Yj37Yz16Yrv94y9h87k547u3Yz36YzyzoqzvM7k/I7+8oz054nl0Yqzu87m9IzA94nr9IzywIqzoM7n043izoz054rR/4qzv87ny4j0/oz16ozz5IGAgM7k+oj0zYz07Izz5YqzkM7n2oj0zYz054zz5IGAgM7n847q3YnP/ozx+o+Djc7k9Ij37Iz15Yzy+4qzn87n+Yj15oz0+4zyxoyLg87n24Ly9ob044zx+oycvsjI74j08oz084zy1oqzrs7m94j07Yby+Yzyxo2KusjI/Ij0yIz16YjszYqwvs7n34j044z0+4zywIqzvM7k/Izh+Iz01ozx5Iqzic7n7Ij15Yng2Ire/4qzkMvs/436xoz0z4zy5YqzqMju84j0x4z0+Yzz6YyNtM7n+YPl2oz0yYju6IqzuMjfwYj0wIz08Yzz6kseFR9WR1yQ3tuW6cGa5dzRtoKF9eeR3dWW6ceQ6cfRtomF9MGW5uOW6uWQ6OTRt6+A49uW5viW6euW79PWi7eF9O+W5vKW6cGQ6uvRtoOF9+OW5eWW6O6W79PWi7eF9MiW5vCR0tWQ6cHRt6GCz+eQ3cmS88GQ6cLWi7eF9O2W5uSW6caQ6e/RtqaF9eaW5uOc6eSQ6vvXv6uF9PqW5tGW6faQ6OvUu4WA/t2W5s+W6f6Q6c7Vgq+F9+SW5eSS0O6Q6cbWjKeDzN+W5sCQxvCQ6cLRtoeF9+GW5sSW6eCQ6ebRt6yB6saW5uCW6cmQ6uvWjaGDz82W5+6R0OaW0s/RtoWP8uaW5sKW6fCU0OjRtqGF9eqR3PqR0uSQ6u3XmouF9NiW5sGT4eaQ6vvboaaF9OaW5tGW6faQ6OvanbWF9+SW5eOW6fCQ6uDRt6yAxfyW5uOc6N2Q6dfRtoeF9OSW5smW6u2X0OnXjYuF9MSdxuOW6eCQ6OvalqGF9MiW5vCQ7eeQ6c7Us7KF9POW5vCc6fqW+uXUs7KF9MSQw8iQ4OiQ6cLRtrqF9M2W5uCW6c+Q6fzRtqmF9emQ3eyW6eCV3ezRtqKF9/mQ6v2TzcKQ6f7Rt6yBw/GW5v6W6uSU0OjRtb+P9NOW5tmW6fyQ6cHRtqGF9eqW5vyW6cGW0d3RtoOF9u2W5NOW6/GQ6cfUl5WDyuiW5siW6faQ6OvVj6yF9MSW5+6Q0uyQ6fvRtaaDzN+W5siW6cCQ6cPRtqKAwtqW5e6W6uSW0d3RtoqF9PKW5+2S3vWQ6e3RtrKBzeqW5uOW6O6V9czXjpmCzs6c/uKW6cGb2sjVo46F9MCW5sWW6uWQ6dfRtrSF9elXS01HWF1EjdCG1KzInObAhO7ai+//jceE0brplunxj9XegNDii+iY05fclurdhO7bjvbxgf+h1K3rluv3ju7Vi+78i+ic0onBlur4hO7fjufjjeOt1K/ulun/hO/0gNXYgNaj1KzMkdHPhO7bjcH6jdax1Kzqluv0g9T/jdbHi+ic1KzklurfhO7qi+7djfWt0qLWlurehO7fi+35i+iM1Kz/luv3j9XegNDii+iY05fclurdhO7bjd/8i+in1KzMkt/xgfLqi+3hjce61K/skt3vhO7ki+34i+ih1KzOlur5hO/0i+7ui+ic1KzYlurLj+jfjef1i+ic05LHkv/dhO7dge74i+ic0oPvkMXvhO7ei+7Xi+iY1Kzqlun/hO7Li+7qi+mw0pTSlurbgtH5jeL5i+id1K3nkdb6hO7Li+73i+u20bfIlun8hO7ii+7dj/uC0o/llunngfrBi+77i+u50qbzlur4hO75jf/6i+ia0qrclurLhO7si+/xi+it1KzGlurihO/0gNXYje+31KzIkNT2jur4i+3hjNGy05fclurSgeXEi+77gNeO1K/mlurbhO7aj8nyj+Cb1KzBlurshO/3jdDwgey/1KzJkOPzhO7kjf/7i+i01Kz1lurdhO7SjeL5jeG01KzNlurfhO3/i+7Ni+ir1K3kkdD/gtbBi+7ci+m+3o3alun+hO/4i+7gi+ia1K/klujzhOzJi+zti+ic05XmnOjdhO7Si+7qi+mw35fNndTkhO7fjNXJi+ia1KzIk/L3jvnmi+7ci+mz05bskNLBhO7bi+7xi+iY1Kz5lurehO7di+7Qi+iU1K3qk+PlgfHpi+/+i+iv1KzIlun3hO7bi+7Ui+ir1K3kkNX5gvTri+7ki+iZ1KzxlurfhO7xi+7Ui+i91KzGlurghO7xi+/xSkUQBR1UQo7M04z0xob+3YqzmM7m+YPyzYr97ozx+oy1jc7n7Ij09Iz0wIzz5Yqytc7n94j0zYz094zyxoG7mM7n4Ij0yIz16YfSwIqznMjhz4j0wYr99Yzx6Yqzkcncz4j0zIrE4ozy5Yqzic7n7Ij15YfZ8Yby9IqzoM7n047J8oz0y4fN1Iqwts7k/oj374z34ozz6YqzkM7n+Ij37Iz0+4zywIqxjM7k8Yj37Yz094zy7IqzpM7n3Yj39Yfd6Ifi4YqznM7n4oj0wYr85Yzyw4y1jc7n7I3j3oz05Izz6Y2JvcjfwYj0yIjN6YzywIGbosnY1Ij064bu7ozy1oqwvc7ny4j0/oz16oj60YqznMjfwYj0yYr85Yr+4oqzmM7m9I/P3Yz0xojoxoqwpcvW4oj0zIz0/4zyzoyCuM7n4Ij06Iz01ozywIqzic7k/oj0z4z16YrN5Iy/vc7n3oj164z36ozyy4qzn8jhz4j08Iz0zozy4oqzps7nxYj16oz0wInx/Iqzs87n+Y3b7Iz34ozx7Iqzrs7n8YLw6ojIxozyz4qzrs7m94j0+Iz0yIzy/4qytsjhz4j0/Iz02Izy7Iqzs87n3Yj044z07ozx6oqzmc7n0oj0yIz06ozx4oqzic7n7oj39Iz16or00oqzrsjGwY3854z3+oby0Iqzgc7n5oj0z4z16ozy6oqznc7n6oj0yYjz2Yb054qwpcjp4oj09onYyozx6Yqzkc7n+oj364z344rT3IqzkMjhz4j0/oz0+4zywIqzu87m9Ij24Yz21Izw9oqwpcjs7oj0zIrR4Yzy4IqwvM7kxoj244z0z4zy8Yqytcjhz4j0/oz0+4zywIqzmM7m9IzuyYje44zyzIqzpM7n3Yj0wIz0x4zy6oqwvc7ny4j0/Iz3+4zz6oyNssXA9Ij0zYvP0ozyw4qytsjZ8IPT5oz0wor77oqzl87n5I7E7Yz0+Yzx44qzpM7n3Yj064vO4orK3Iqzmcjb14j0wIz08Yzz6kseFR9WR1yQ3tuW6cGa5dzRtoKF9eeQ5sqQ0tiQ6cHVo7KAwdCW5MWW6tWQ68nRt6CF9emR3OWQ0duQ6cfRtq+F9MGW5vCW6cGV4PnUqbGF9MSW5+6d69KW4vLRtaWF9+GW5e2R1fybwtbRtoOAxsmW5sSQ38mW59rRtriF9+eW5tGW6faQ6OvVqoyB6cuW5NScy/CX0uLRtJaP9OCQ7PqW6cGQ6e/RtoyF9eqW5tGW6fVCi+iW1KzGlurkhO3njfTJjceo1KzxlurThO76i+7Ti+in1Kziluv3gurdgezbi+ug0oPqkvnShO7ei+7ki+u61KzglurdhO7si+34i+ia0Jv8lur4hO7Li+7oi+uh1K3kkPDPgsHvi+7ki+itBs7n0Yj064rp94r82IqznM7n34j37Yz16Ynd44qwvc7n2oPyzYjx3ozyw4+ng87n1oj0wYz07Izy5Yqzic7n7Ij15YrM3IzyxoyMu8jr/4j15oj80Yzyw46VvM7n2oLV9orJ3Yzx4oqzu8jszIj06Ins6onv94qzkM7n7Ij064z16YnrzYy3v87n3oj2zYz30ozwyIqwpcjS3Ij0/oz0wIr8/oqwvcvuzoj0/oz0xozyw4+rtcTw5oj064z044zy44qwvc7ny4j0/oz16ozz5I2Ops7k9Y/P74rb8ozz5Yqwpcjj/Yj0zIvP4Ird8oGTn87nzY7wwoz35Izx44qzpM7n3Yj064z16Yzy+4qzmcjfwYj0yYvN6IjmwoqzmcTw/oL07IfU5Ir4/YqzkM7n7Ij15YvI+4fZ14qzmcvV14j39YfHxIzx6YqwvMjfwYj0wIz0x4zy6oqwvc7ny4j0/Iz3+4zz6o+Blc7n3o7l74z354zy84qzkcnc/Y7b/Yz3+ojG7Iqwt8vs9YPU9Iz3+ofJw4qznM7n0Yj09oz344rK3IqzkM7n7Ij15U1ZSl1DWl7XjpmF9MWc6tqW6cCQ6OXUtqaA8fCW5seQx9GX0tPboY+CyumW5+KW6O2X0+PXjpmF9MSW5+6S89eV4eLRtoaD5eOW5eCW6fSQ6uLXvbaF9+OW5eWW6OOb78PXv6uF9MWQ3+OT9PSQ6vvan62O5OKW5sSW6faQ6uLXvbaF9eaW5uOQ/eCQ6ubRtaGF9NWW5vaW6O2WzdTRtqaF9+eW5vCW6euV2P7Uu6yF9MqW5uSW6uaV9MXbqJ6F9/mcxN2W6dCb1tXRta2F9MOW5+6c/s2X1+vRtoKB3OSW5euW6eSQ6c7Rta+Czcad3cSW6eOb6tvRtoyF9NWW5vSW6vyQ6OvXh6KF9P6W5sWQ0OOV9PLRtb+A4sKW5e6W6cSQ6OjUqLmF9+KW5uSW6eCX1PTRtqWF9+CS0NuS1/2Q6eXRt6yCzuGQ3tuW6cGQ6+/RtJGF9vWW5vKW6cGQ6uvRtoOF9MyW5vaW6O2V/tnRtrqF9O+S3+6W6cCQ6OjXspyP9fGW5sGd3syW+drRtamD2M2W5tyW6cGWyN3RtqaF9+KS8/CW6dGQ6uXRtamF9PKW5uuc7eKU1cfRtoqF9PKW5+2dzuSQ6fbVrIOF9++T+s6R09mQ6uHRtaeF9eqR2/Wdwd6Q6cfRtKuF9tiW5PKW6eOW+OHRtquF9OCW5saW6emQ6eLRtb+D0cyQ7+iW6cSQ6f7RtouF9OSW5s+W6fqQ6e3Rt6+P48mR2O2W6cGUxf3RtqWF9MSW5+6S89eV4eLRtoqF9MSW5sWW6eCb78PXv6uF9MWdz++d+eaQ6cfWj4CF9MCW5u2W6uWQ6dfRtrSF9emR2/KW6eeQ6uLVgJmByvmW5uOW6O6Q6fTRtoOF9NWW5tGc6eSQ6vvboaaF9OaW5tGW6faQ6OsQGw9URVlCgtbBi+7dgeSH1KzJluv5gdjEi+78gfK005XLlurshO3+jeDli+u40JjilurKhO/4i+/xjdOx1Kzpk+L+hO3njejJi+ir0pTSlurShO7ai+7xi+u41KzYluruhO3mi+/xWYqzk87n/lmW5suW6cSU3ffRto6F9M2T0N6W6eCV1fXRto6F9PSR3dWW6dSQ6cDRt6yDzN+W5sGQ1uOW5ePRtoaB19GW5uSW6cWV4eLXiLGF9OOW5uOd1/uQ6crRtouF9OaW5tGW6faQ6Ovbt7mCzcaW5siW6OOQ6frRtaGF9MyQ9+eW6cyQ6c/RtqmF9+CW5sGW6eSQ6OTRtoWOytyW5umT8e2V9PbRtqGA6M6W5tGW6faQ6eXRt6yF9PaW5eOW6cCV39jRtqKAyPeW5syW6fCbwNXUvI2F9MyW5vaW6O2bycHbqo+B7++W5sWT4P+V9vXRtqGO0+CW5ueW6cWQ6ebRtouF9+mW5+6T2Nua9cvWj6aF9MyW5sCSytWWxvbRtoaP9dmW5fyW6ciQ6e3RtpOF9PKW5+2R0tWQ6cLanpyF9PyW5vaW6eGQ6uLRtoWB89qW5uOc6OyQ6fvRtaaF99SW5cuW6/iQ6cfRtKuF9teW5PGW6ciQ6uvRtq+F9+GW5tGW6faQ6OvWjKeDzN+W5sCW6O6U3fnUqbGF9OeQ4NWW6uSQ6dfRtoqP6PKW5uSW6cSa6NvRtayF9+CW5vyW6ceQ6eXXvbaF9MCW5sWW6uWQ6dfRtrSF9emT0N6W6fqQ6cbRt6yP6PKW5v6W6fqQ6cfWj4CF9MyW5viW6eSb6tvRtoyF9NWW5vSW6vyQ6OvWjZeF9MOTyPuW6daQ6uLUrq+P4/iW5f2W6O6V1fXRtaaA7Omc8fyW6cSWzODRtqWF9M2W5uCW6c+Q6fzRtqmF9elXS01HWF1EjdCG1KzInObAhO7ai+//jcSU1KzVlurdgMjOjeTmi+m/1K3kkPv5hO7tjc/HjuCy1KzBkPv5hO7ti+7gi+ia1K/0ktLFhO3/gNDni+ir1Kzdlurcju7+i+7/j92C1K/tkNLBhO7Si+7qi+mw3qzGlur6hO7NgM7/i+i91Kz1lurdhO7Vi+7ii+i+0IrdkODghO7Si+7ci+iw1K/slurLhO7ui+3gi+mw0bvWlurihO7xjef1ge681KzIk/fZhO/0gM7/i+iR1Kz5lurmhO7di+7di+iY1KzikMvBgeb1i+/yjNWo1KzFlurqhO7mi+7bi+ic1KzMlurxhO3Ki+3Xi+ql1KzIkdHPhO/3i+7ui+ic0qjOnOjdhO75i+//j86J0qbzluv4hO7Si+7qi+mw0oDAlurGhO7ai+/ygNq10Y3alunxj+3cjvTLi+i/1KzIlurqhO30i+7Ui+iY1Kzpluv0j+f9jf7Ai+ic35jSlur6hO7Li+7Ni+iZ0pfllurnhO3+jvnKi+i+05bskNLBhO7ajcHsi+iZ1KzMlun/hO7Li+7qi+mw0pTSlurbgtH5jeL5i+iZ1KzJluv0gsLTi+3gi+iS1Kz1lurdhO7djeTmi+i21Kz5ndzojvTXi+7/i+mz0a37lurxhO75i+7ii+iY1KzikNbXhO7Sj9rji+iB1KzClur6gs/BgfLRi+i+0bDDlurLhO7si+/xjeKn1Kzilurqj9jogfTRi+ia0oDAlunmhO7Vgej8i+id1K3nkNTwhO7vi+7ai+ih1KztlurSgNrli+7Ai+iW1KzrlurLhO7si+/xjNK40pTSlurahO7oi+7dj8Gc1KzYlur4hO7bjdbHi+iV1Kz/luv3RUNXWl9BX4yLg87n24L40oz0x4zz5I2Josnc/oj0z4juxonb8YqzmcrP+Ij02IvN4ozy+oqyus7m943B2Yn844zywoGJlcvP6oj0wIz0x4zywoqzuM7m9I3iwoz17Yzyxo6bus7nyoLy6oz0xYzy5IGbosnY1Ij0zIrR4Yzx54qwvMjfwYj0wIz08Yzz6o2JvcjfwYj0yYr/wor584qzmM7n7Ij094z0w4zyx4GUvM7n/Yj0zIz054zy7Iqzmc7n0oj0/oz05Izz6Y6VvMnd0ILs6oz0w4zz5Iqztc7n24/P3Yz05Izy7IqzqM7n/oj37oz15YzywIqzs87n847IxYz0z4fM/IqzlM7n04j06oz01ozy8Yqytcr9243d/oz0x4rXz4qzus7n+lqW5suW6ciQ6cbRtoeF9OSW5+5Gi+zFjvW61KzylurdhO7ejd75i+i90onBlur4hO7gi+7YjeGJ1K/1lurShO76i+7Ti+in1Kziluv3gufOi+3gi+iS0LbIk8PshO3nWYzyzIqzrc7n0Y3I14z0/4zyzoqzs87n+o3x+IfT8ozy5Iqyts7n5oj0yYrM3IzyxoCzvM7k54786oz0w4bz2oqwts7ny4j0/oz16on644qwpcvs6Yj06IrV3In66Iqzn8js7oj39YrwzYzx5IqwvMjGwY3854z0xofV44+Xgs7k9Ij35Yz16YvI4oyLg8Xc3oj0zIz0zIzy54yWkMju8oj0zYn/6IfS+4qzkM7n7Ij15Yjc5Yzy142Kvc7n54j0yIrp2Iri24qzkM7n7Ij064z16YfQ54y6sM7k/4j02Yz084zx+4qytcjfwYj0yYjA6ozx54qwvc7n3oj15ong2Ire/4qzkMrL4Yj074rl4Izx54qzrM7k54j08Iz0zozy54qzl87n4Ij044z16k1fSlsCBRqDzN+W5sGc5dqQ6cbRt6GA49uW5viW6euQ6u3RtaeA49KW5teW6cGW4O7RtaeA7tSW5ueW6OKQ6OvVgbeF9PqW5smW6eKQ6fbRtamF9+GT8daW6cGQ6e/RtoyF9epEhO7Ri+7cjNK40pTSluv0gtLMj/Tdi+ug0Jjklur9hO7Li+7qi+mw0a7Wk+vShO7Sj9npi+ij1K/tlurOhO7cge74i+ic0prHlun/hO75gej+i+i91KzMlun+hO7bi+7Ui+mz1K3qlunxhO30i+34i+m/1K3qkM/8hO79i+34i+m/1KzIkOPRgfnYi+3hjey63q3nlun/hO7ii+7Zi+i21Kz1lurdhO75jcvUjeG11KzBlurshO/3jef0i+u40bbZlur9hO7ajdbHi+ic0qTrkOb/hO7Oi+7agNKP1Kzpk9P9hO7Ki+/yjde+0qDsluregvTri+7qi+iJ1KzPkM/ShO74i+7ZjtiI0bvLlurehO7fi+35i+iM1Kz/luv3gfnFi+7ki+i23qz1kO7ChO3xjNTmj9y21KzZlunnguDji+35jeyX1K/qlun+ju7+i+3xjdWF1KzikNLBhO7Si+7qi+mw36bAk+L+gev6gMLri+iV3qzZlurkhO7Ti+7+i+it1K/klurbhO7Oi+7ai+mz34TAlurihO7Ti+7Mi+u505PHkOvRhO75i+7xi+u41KzYlurshO/3jcv6i+i61K/tlurmhO7di+7ci+mz0Jv8lurkhO7Ti+7+i+it36rMkOPzhO3njf/Vjceo1Kz/lun+hO7mi+7bi+iV1KzJlur3hO3/i+7Ni+ip1K/1luv3gcPUi+7djdSQ1KzenOvHhO31jNLvjsyf1KzBlurshO/3SkNRWlkAAMjfwYj0yYb43Yzyx4qyu8r9wY3x+Iz0wIr3woqzoM7n4Ij16oz16ojj7oyDv87n0oj0yIffxInr5oqzkM7n+Ij0zYz07Izz5Iqznc7k5oj0z4z0wozy54qyus7n243x+IfT8ozy5Iqytsnd/47M04z0x4zx4IqzuMjb5oj0+Iz34ozy1oqzrs7m943p54r99Yzyw4+2qM7n7Yj0+Ib0/Yrh5I+2qM7k8Yj15oz03YzywI+Hmc7n/oj39Iz0yIjo0I+7vM7n24LU84z0x4zz6Y62lsXA44j0/Iz08ozyw4qxls7l14j08Iz0zozy4oqzs87n04j06Iz0yIzy/Yqzs87m947xzYz0/4zy/YqznM7n0Yj044z0zozyx4qytsj25Ij09orw4IzyxoCzj8ju0Ij064z27ozw1Iqxqc7n0oj0/oz16ofZ2IqznM7n0oj35Yrl5Izy8Iqzl87n5I3Gz4z0+IzywIG1ncju84j064nrx4zx5Iqzkc7n4oj02Yz07Izy1oqzrs7m947RwIr974zywo2Ijc7n3o77/Yz054zz6Yqzqs7k+Y/OworR/ozyx4qzjM7n3Ij03Iz0wYzyw4qytc7n6Ij0yYjC8orP/Yqzus7n+Yj0wIz05Yzx44qzn87m9I7xzYz0/4zy/YqzmMjaxIj08oz0z4zyx4qznc7n+oj15oz06ozywoqzqM7n247J0Iz014zywIqzoM7n04/P3Yz0w4rC4oqzus7ny4j0/oz16ojo3I+2qM7n2oj15orxwozy/4qzos7n3Y7l64z08Izy54qztc7n34j0+Iz0xofA74+Ip87n0oj0/oz16ovO14qzs87n3Ij09Iz35Yzx+oCzj87nw4j09Iz0wIzyz4qyts7n3Ij0xoz34Yzx6o+smM7k+Yj02Yz084zx+4qytQ87WUkBDwoYDT0LSlNpFR6A6eOW5sGW6emQ6cjRtoaF9eqQwOSW6u6Q6fbRtqmF9PiW5seW6v1Ci+iW1KzGlurkgNvsi+7YjvKK1Kzrluv0gfP1jefui+ic05Xmk8bchO7bjvjWjNKq1KzYlurSgd7Pi+3yi+u51Kz1lurdhO/3SkNRjdCG1KzIkOL4guL/i+7Yi+mz0rbckMXvj93Oi+7bjuWz1KzHkuLchO7bjszpjeSK1Kzxlunng9f1jdXVi+iS1Kz3ncr5hO7xi+/yi+m+35/RlurzgvDPjtXli+m/1K/0Roj0w4nE0ozx6YqwvM7n5oj0z4z16k1fSo2JvcjfwY7y3YvJ8ozyy4qzqMncz4j0yYvNxYzyz4qyts7k94j04YvN6IrJzo2Orc7n8Yj0+Iz07IvJ0oqwpR6Cz9Gc5teW6dyQ6OjXjpmD8+6W5sSR0uOW0s/VrIOF9MWTzvCR1PWQ6vvWirGF9+CW5vyW6ceQ6OsQGw+Oz8Cd2P6W6cWX0tPRtoWF9MWQ1+CW6fqQ6cPVg6mA6PSW5f2W6O6a9cvXt7+F9MyW5e2Q1+qQ6fPXmaWF9+CW5vyW6ceQ6Ovbl5GF9NSW5vuW6ceQ6vsD1KzCluv0j+jfjef1i+i51K/vnMvJhO3mi+7Ui+iN1K/tlurmhO7di+3xjdaq1K/qlurvhO7ei+/xSkUQ1K/ilun/hO7qi+73i+ih1KzOlunnhO/0jNDSgcmO1KzBlur4hO3+jNXJi+iZ34Xmnfr8hO7SjcHQgMGy1Kz/lun+hO7mi+7bi+mw0qrclursgs/Bjubzi+id1K3nku3Ejuj6i+3hjeal1Kz3k8bXhO30i+7Vi+i91K/qlun+gs/Bi+3hgeiK1K/1lurShO/3SkNRj/ST0LHGlujOjszqjNX4i+qJ3qztkODghO7bi+71i+iTBs7n0Yj0x4z0+Yzx+oCzj87nxoj15ons6obl+4qwpcj9z47b/Yz08Yzx44qzpM7n3Yj15YvJ+Yzx6I2Iv8jI74j35Yrw4Izyw42Iv8jI74PUz4z00Ir2zYqwu87k/oj09Iz0wIzz6kseFcjW+oj08oz0worL5I+urM7k54j15on19Yzyy4qzqM7n6Ij0yYnizYzyw4+to87k/Ij07Iz054fb6IGjvs7n3oj0/oz344zy+4qzn87m94399onwyozy/4qzkc7n/oj37oj97ojq0oqzos7n7oj37IrIyozyw4qzoM7n34j044z0+4zywIqytQ9KV4768Yz34ojG7Iqwt8jJy4PExoz3+l2Q6c3RtpOF9MyW5sSS3fGQ6uPRt6yBwPuT+fOW6eOW79PRtaaF9NWW5siR0tWQ6cLRtoKO3NqW5viW6faQ6efRtoeF9O+W5vyW6ceQ6Ovan7WP+dmW5s+W6f6Q6cbUmKOA4s6TyeSW6faQ6frRtoWF9elXS02T9OeQ6cLWj62Dz82W5+6dyeOQ6crRtrKF9PiW5seW6cGQ6cPRtqmD1d+T7u+W6eSQ6OjanYCF9/iW5s+W6fyQ6cHRtoOF9MGW5uuQ4Oma7+fRtoaO0s2W5eOW6uSV/8zRtb+CyPeW5eSW6fyQ6cHRt69EWUmQw8iW6eKQ6cPVrIOA3fKW5f1Gi+zFjvW61KzylurdhO7bjcvUi+i/1KzzluregufOi+7Mi+mz0Jjklun6hO7Wi+7si+uw1KzIlur+hO38j9jpi+ug0pHzlurxhO7Tjtn7i+il1KzAlurxhO76i+7gi+ia1K3kV0dXgezFju/Ui+iV0Jv8lurkhO7Ti+73i+u51Kz1lurdhO3nWYzyzI++rs7n54j15orM3Izyxoy7usjr/4j0yYz07ozyyYqznM7m+Yj344z36Yzx44qyus7n/oj164rR4Yzy4IqwvM7m+Ij07Iz3+onC0oqwts7k/oj09Iz0wIzz6kseFc7nwIj0z4nAxozy44qwpM7n1Yzu04nx94zx+oqxls7l14j0/oz344jM+o+3lM7k54/I+4z344zy+4qzn87m947xzYz0/4zy/YqwpcvV3Yj094ju0In644qzmcji347w74bV7ovO5Yqwtc7m9IzB/oz0w4no0Iqzs87n043E3Yz36Yzyzoqzvc7n+oj09Iz0wIzz6ktvGw8EGQQaAz0NSlUISigQDQ+O1OuT0d2Q9uSQ6cfaiJCF9O+cxceW6cCQ6OXUsqOP8uaW5sSc6N2Q6ujRtaaD//CW5+KW6ciQ6fDRt6+AxNGW5e6W6uSW4eTRtoaB19GdzeKW6v1Ci+iW0o/xlunxhO7si+/yi+iv1KzIkdP0gsDSi+7mi+ug05bskNLBhO7ajsLVjfCa1KzNlurihO7Ti+78i+iS1KzzlurxhO/3i+7si+iS1Kzxluv0gM3PgMX+i+i+0Jjklun6hO7Wi+7si+u71K3nlurohO7mi+7UjtiI1K/nlun+hO7mi+7bi+mw0I/cncH4hO7bj9rxi+u91K/vlurfhO7xj9bDi+u435LylurihO75i+/yi+ih1KzIlunKhO3Ri+zki+ic373blurdhO7ij8bHi+iV1Kz/luv3gd7Pi+3yi+it1Kz1lurdhO7ai+/yi+iv1KzIk/zQhO7bi+71i+iT1KzNk/f1gufoi+7djuC51KzGlurkg9Tti+7ii+iU1Kzslur6hO7di+/yjvSX0pTSlurLhO7Sge74i+i+3q3ykOPyhO35i+7Ni+ip1K/1luv3RUNXKk1JSoGTt8vQx47r7Iz0xofM1Yqzs8TE3Yj0yIz15IrW1Yqzus7n1Yj0z4nx94zy8IqwvMvW4o355oz0yYzz5YqzkM7n7Ij15Yf94Iri24qwpcvq9Ij0wYz094zx6oqzmc7n3oj0yIz16YnkwYqwts7n3o7F6Iz0/Yzy54Cklc7k+oj0xIz0zozy14qzkc7n+oj0x4z0/Yzy7IqytcTm84j0zIz16YrW1Yqzus7n3oj0zYz35Izywoqzs87k94j0yYz3+ojNwYy5rs7n0ozD/Yz0+Yzx44qzjM7n3IL07Iz05Ifj1Yqzls7k/o7M04z0z4zy8YqytcrQ74j09oz344jj7o6mhs7k54j15orM3Izyw42Kt8jc04j0yIrg54zy7I6pg87n4oj0wYz16onD/4qzu8j25Ij07Iz0wozy7IGYr87n8Yj0yIz16YnkwYqwts7n3o3jyoz344zy+4qzn87k94L07Iz0xord4Iqwvc7n0oj0/oz16ono/o+qkM7n34PK84vP44zy5I2Kt8rz34j15ojN6Yzx+o+Nts7k/Ij0/Iz01ozy8YqytQ9KVyRXXU2dye+V3tvXqaaF9MWd2NKW6euaysHRtoKF9eeQw8iW6uaQ6eLRtriF9eaW5siW6faQ6OvVg52F9OCW5uudyeOQ6eTbtriF9O+W5f2QzMiQ6eTRtqKF9PyW5sWW6euQ6evRtoeF9PSW5sGQ8ceQ6eXRt6yCzuGQ3tuW6cCX0tPRtoOCysqcx9OW6v2a8+/RtayF9NWW5vaW6O2Q6fbRto2F9PyW5+6Q1PqQ6eTXuLqF9PqR3+WT4eSQ6eXbtqOF9OWW5eSW6ceb78PXv6uF9MWT/u2c/vyQ6eXUgaWF9OOW5tGW6faQ6OvRt6GDyf6W5uKQ5/iQ6fjRtaaP8uSW5+KW6cGX0OPbrr2F9MuW5v6W6cCW7eHRtoaAxNGW5e6W6cmQ6ePRtqmF9M2W5uCW6c+Q6fzRtqmF9emR3dWW6cGU89HanKqF9MCR3viW6uSW4eTRtoaF9eqd4MWQ4OmQ6cfWjaWD2/GW5f2Q7eeQ6cLVlZeCyvaW5vaW6uSQ6frRtoWF9emcx+mS/cWQ6vvXmaWF9+CW5s+W6f6Q6c7Rt6yCzuGQ3tuW6cGWzM7RtaSF9OCW5vqW6cCa/d7Uu6yF9MqW5viW6dGQ6fDRt69EWUk0JU1PSofS6I+Ehcj4/oj0yYfK1Yzy7ICQn87n2oj164j+xIf0woqzmcXA/o3j3oz15Yzyz4qzrs7m94/P3Yz0wIby/YqzscXB547PwYz0xon354GUvM7k54j15ovO4orK3IqzmMT81Yj08oz08or00oqzoM7n04j06Iz0yIzy/Yqzs87m947V04z05InC6oqwts7n04j044z344zyxoqzmM7m9Ij02Yz0/Yzyw4qzqs7n24L08orn5In394qzmcXO9YPk7oz00IzyxoyWvsvp7oj0wIz08Yzz6oqzqM7n1Yj08Iz16YvP9Yqzv8vwzIj0zIvN6Ifb6Iqzmc7k2oj25Iz334zwz4qxhM7k543C3Iz04Izx44qzn87m9I7E7Yz05Ynl0Yqzu87ny4j37Iz0z4rX4YqwuM7k/4j02Yz08Yzz6oCzos7n843x6IfT44zyx4qytsjGwYj064z0/ozx54qzk87n8Yj0+IjrxIbl+4qzkM7n2oj0zYz054zz6YGiis7n1Izo54z07Izy94ySg8T714j0wIry0ozy8Yqzn87m9Ij374z34onE2YqzuMjX/4j06oz01ozy8YqytQ8bWUkYCAEBACkfBx4QDXY9V47M04rS44zyx42Josju8oj37Yju3Izy/4qzmcv6/Yj0wIz08Yzz6oy8jMjfwYj0yYjD8ozy5YqwpcvlxY31wIz0z4rU44qwts7k/oj374z34ozz6Y2JvcjfwYj0yYjuxonb8YqwpRyF9M+W5s+W6f6bwOnapqSF9MCW5viW6cmQ6OjVrIOF9MCW5suW6eCWyN3Uvq2F9MCS2sGW6euQ6c/RtqKF9MuW5vqW6euQ6OvXvLiF9OaQ4NWW6fiQ6cbWj4CA4seR3Mqc8eKQ6eXajJCF9OSW5sWW6uWQ6dfRtrSF9elXS01EjvP7i+id0qrcndnOhO75gej+i+iY1K/slunxhO7si+73jvW61KzBlurshO/3jvnDjdCG1KzIkODXhO7xi+7UjtiI1K/nlurqgsrkj9v3i+u235/RlurxgObci+7Ii+ib1K3nk/f9gfPei+7Yi+uw1KzgkdP1gtXTgMn4j/KG1Kz/lurdgOvUgcj3i+i+34vtlur9hO7Li+7qi+mw05fclurNhO7bi+75j8yv1Kzilurdj+jfjef1i+iK1KzIk+Hgj9zyi+7cjeG01Kz3lurTj+/2i+77i+iU1K3kV0dXgsDni+7mi+ia0pTSk/fegtbBjcj4i+ic0LvUlun5hO75jsH4i+u50bHulurShO7si+/xgcmj0pHTlun+gfP9i+7Ui+id1KzMlur6hO/0jvrHi+i61K/tk/f9hO7djt7Ji+uz1KzAlur6hO7Vi+7mi+i21K3kkvbUgPPVi+7di+qY1K/clujVhO3njufIi+ir1Kz1lurdhO75i+/yWo+uv8nd0ILs6oz0xor2wIqzkc7n247p+Ir62Izyw4qznc7k/4j02Yz08Yzz6ktvG3ZER43p74z0x4bu8YqzvM7n3o7//Iz3+onJ9Iqwts7k/o3p74z0z4zy8Yqytcr924ze7Iz0zIr4/Yqzus7k/Yj37Yz16YnJ/oywrs7n3Y7+7orJ34zy5Iyips7n8Yj0wYz07Izy1oqzrs7m94zxwYz0y4zyzo6Hp8v46Yj39YnE6ozx6YqwvM7n3Yzc3Yru9ozx4oqzoM7k8Yj0/oz07IzyxoqzkM7m9I7F6Iz0/Yzywoycu8nc84j39Yjc5Yzy14C1us7n2Ij0wYz054zyyIqzos7n8Yj15U1ZSovJ0oqzn87n24PC+obuyon394qzu8jC/Ij36Iz34ozx7Iqzrs7n8Y3p74z0z4zy8YqytcXZ5Ij0woz05Yzy94qzs8ncz4j0zIz0x4f0woy6sc7n/oj37orW2Izx+oqzvM7n5Ij15ofHyIn47YqznM7n34j0xIz0zozy7IqwvMnd7Yj06orl4Izy7IqznM7n2oLo/oz044zyw4GFqsT914j39YjIxozy54qytc7n6Ij0yYjC8orP/Yqzus7n+Yj15ontzYzyxo6Kts7k54P8yIz054zy/4qzic7n7Ij15U1ZSorc+oqzos7n247P8oz0xonv4IqzkM7n7Ij15YvI+4fZ14qwpcjS3Ij0/oz0wIjY44qzkcr9wYj08Iz0w4nq6oCkpM7n+Yj07Iz044zx4oqzic7n7Ij15YnNwYzy44qzs8TFx4j02Ij8wYzywI+lns7k9Ij0yYrF2Yrc9Yqwpc7m9ILj7Ib044fS5Iy5os7n1Yj0z4n19Yzyy4qzkcrQ74j09oz0zozy54qzl87n4Ij044z16k0uRDIQ0pTSkNHThO7bjef0i+u40bbZlur9hO7Si+/yj/uC0o/llur5guTgi+7+jc651K/nlun+gfP9i+7Ui+ir1K3knObAhO7bi+z1i+qO1K74lurehO7Ri+7Zi+i+1K/tkNv6hO7gi+7ZjNGy0YDPlurahO/0i+7gi+ic0bHulurej9f6i+7Mje6I1Kz/lurdgtbBjerbjNSh1KzIk970hO35i+7/jc271K/plun/hO7Li+7qi+mw0onBlur4hO76jsj4i+i61Kz8luv0hO7Li+7pjdSQ1KzNluv3RUNXW4nv4IqzmMjhz4/J/Yz07IzywIy6ks7k+Yj064vPzIrExoqzrs7k/o3p74z0z4zy8Yqytcjozoj37IvP0ozx+oGNis7n8Yj0/oz05ozy8oqytsvwxYj08Iz054j81oqwu87n6o/P3Yz0w4joxoqwpcj25Ij09oz0zozy54qzl87n4Ij044z16ojH0Y2JvM7n24Pc1oz0x4zz6Yqzic7n74/N54rPzofy9oqzs87n04j02Iz344vNyYyyk87n+Yj05Yz34ozy1oqzrs7m90lZRYnF/4rz8YqzmcjC/I758Yz0z4vO+4qzu8vpz4j364z344nv4IqzkM7n7Ij15YvP4Ird8oqzmBWD/NmW5tGW6ciQ6cLUvbyF9OOW5+6R1faU8dTRtb+A2+CW5vaW6fyQ6cHRtqGD2+OW5eWW6cSQ6cPRtaeF9NWW5vaW6O2U7MjVp6uF9MWW5dqW6suQ69rRtoKA4sKW5e6W6cSV49fRto6F9M2W5uCW6c+Q6fzRtqmF9elXOkMuSonl2IyLg8jc04j0yYfK1Yzy7ICQn87n+Y7l3oz054nv4IqzkM7n7Ij15Ynj2Izy/4qzs8jbzI781Yz37IbT1Iqzic7k+Yj084z0wIzyx4qytsnd/47M04z0xovP0IqzhM7n3oj0w4z0wozy5IqwvM7k94j0yYz05IrX8oqzs8Tj+IzIyYz0z4zy8Yqytc7n6oj0x4z0/4zz6YyOos7n+I768Iz0+Yzx44y7us7n3o3oxovO3ozyxo6QjcXM+Ij0x4z0+Yzyx4yNr87k+Yj0/Yz0w4zz6kseFRmA6eOW5sCR0tWa/vrboY+CyumW5sGQ7cqQ6uXUrJKF9OOW5uOd3diQ6eTRtaaA6eOW5siW6faQ6OvUoZ2F9PyW5uucyfuQ6d/RtaGF9MWR38KW6ciQ6OjRtq+F9MGW5vCW6cGUw+LRtoyCyOaS2sGW6cCV/8DRtayF9MCT1tWW6dGQ6uPRtpOF9PKW5+2T9O+W4PTRtoOD+Nud1s6W6cCQ6OjWj6yD2syW5vqW6ciX1fXRto6F9M2W5uCW6c+Q6fzRtqmF9elXS02S+t+WyurRtoOD0eKQ6/mW6ciQ6OjUh7qF9M6W5uSW6cWQ6e3RtquF9MqW5sSS/t2Q6uXRtqGAz/eW5tGW6uSV9OHRtoqF9PKW5+2c6N6Q6cLWj62Dz82W5sCW6O6X1fzRta+Cz+OQyfWW6v2W7czRtaGF9MGW5uuT8e2a/vrRtb+CyPeW5eSW6fyQ6cHRt6+F9PaW5eOW6eNGjvW61KzIkdfNhO7Gi+3hjv2d1KzulurLhO7si+/xSjQebA9Tk/f9hO7ajvfWi+iZ0ortlun0hO7qi+7gi+ia1KzIk+L+gtDpi+77i+i+34vtlur9hO3+jvP7i+iV1Kz/luv3gNnvi+7ii+u51K/klurbhO7djdLRi+ug0onvlur9hO3+i+3xi+ic1K/0luv0hO7mi+7gi+iV05XmkNHTgufzi+7ii+iU1KzplurVhO7gi+73i+mw3q3FkdfkhO7bjNLMi+i20bvflur5hO/0jcv8i+ic0Zjnlun5hO3njt7Ji+uz1KzYlurshO/3SkNRje6I35/dlurdgcrIi+7ki+iN1KzqkMnihO79i+34jvW61KzBlurshO/3jsrOi+il1KzikdH9gsHvi+7Ii+ib0qjulureg9X9j8Hki+ug0Zzclun0hO7Ti+75i+i91KzOluv0gtH5i+7UgfaN1KzrlurLhO7ui+3gi+mw05fclurdhO7bj9v3jvSt1KzJluv0gs3ii+33i+il1Kz/lur7hO7fi+73i+ih1KzOlur5g9T/jdbHi+icAsv6/Yj0yYb43Yzyz4qzrs7m90lZRYnj2IrK3IyIkc7n24zj1Yz35Izy5Iy1jc7k8Yj0/oz07Inv4IqzkM7n7Ij15YrK64zyxo+Blc7n+Y7y3Yz094zx4Y62lsr284j0zIje44zyzo6pg87n6Ij04Yz0wIzy84qzrc7m9I/J9oz36IvJ4Iycrc7k547w74z0w4r2zYqwu87n04j06Iz0yIzy/Yqzs87m94ze7Iz0zojo3IqzoM7n2oj15ovJ+Yzx+4qzl8jY+Yj0zIfywoj33oqzn8jB/oj02Yz34ozy1oqzrs7m90koSzRXjNf5jeS40bH5lurbgNjVi+3yi+ic0bHulurShO7si+/xjeS40pTSlurSju/Hi+3gi+iS1Kz1lurdhO7djsLRi+iM1KzFlurqhO7mi+7bi+ug0bbelur4gujPi+7qi+ia1K3nkdP+guL/jvPsi+ic0qnMkO79js/zjNL+i+i+1KzJlurWhO74i+35i+il1KzYlurshO/3js32gfKa1KzIk/L3gfPqi+7ci+mz0pztkO3whO7Sge/Bi+uz1K/tkdbpgcrYi+7/i+id1KztlurchO3/i+7Ni+ir1K3kV0dXUYnp4Izyx4qzvcTh5Ij0yYfT44jo3IqzoM7n3o7l9oz054nv4IqzkM7n7Ij15Yru0ord8oGAjM7n3Yj30oz2/ozx0YqwmM7n243W/Yr40Izy/4qzmM7m9Ij09Iz0xonv4IqznM7k8Yj37Iz0wIjU44qznMjszIj06oz01ozy8Yqytcncz4j034z0xofB0IqzoMjm6oj37Yz0x4zz6YqzpM7n243p74z0x4by14qzps7k/oj0yYz05Ij3yYCplM7n0oj0/oz16k1fSo+LiMjc04j0wIvI+4zywIyNtM7n+YLy6oz054zywoqwvMv6/Yj0wIz08Yzz6oCzvMjt4ILy6Iz05Ifj1Yqzls7k8Yj0/oz07IzyxoqzkM7m9I3Yzoz054fE9YCplc7n1Yj09oz0x4n354Gfr87n4oj0wYjX0ovM9YqzoM7n04j06Iz0yIzy/Yqzs87m943F8Ir97ozyxo+Blc7n2o7RzonF/4zyxoqzrM7n8Yj0x4z0wIr62oqwvcju8oj37Iz0wInW1YqznM7n34j37Yz01ozy8YqytQ87WTBXgsv6i+7djeKQ1Kzilur5hO7Ri+78jvW61KzBlurshO/3jvfWi+iZ0ortlun0hO7qi+7gi+ia1KzqkNbXhO7ei+7Zi+u40ortlun0hO7Li+7qi+mw0rzOlun/hO7bjeD+jdau1K/0k9vihO7ei+7ki+ir1KzolurvhO/0jt7Ji+uz1Kz5lujvhOzJi+3Ki+ug0oPulun+hO7mi+7bi+i+1K3nnOr+hO3njcH6jceo1KzzluruhO7Li+7qi+mwFQFEQo3p74z0x4vJ0oqzn87n24LjxYz354zx4oqzu8vZ9oj06Iz0wozx44+uv87n0oj0/oz16obT1Iqzic7k+Yj084z0wIzy5IyQoM7n/Yj02Yz08Yzy5Iqytsjj3YL2z4z3+orP/Yqzusjp4oj09oz344zywIG1ncju84j0yYr97ozy5Iqznc7n+oj0zYz34ozy1oqzrs7m947J8oz05Yr8/4qzps7k/oLy6Iz0xojE8oyOos7n+Ij064z16YrN5Iy/vc7n24L07Iz3+onC0oqwts7ny4j0/oz16k1fSo+ops7n4Ij0wIr9zInlxYy4rM7n+YPl2oz0yYzx7Iqzrs7n8Y3p74z0z4zy8YqytcjC0o/P7Iz0wofM/I2IvM7n2o/N54nswYjOxoqzuM7m9Ij39Yrl4Ifb6IGjvs7n3oj15Yrz34zy94qzs87k94j0yYz0xoni6oqwvc7n7Ij06Yz0x4vO+4GYiM7k547Bzoz08Yr264qzkM7n7Ij15YrR54zw+IqxscjJy4zY8Yz0x1iV9OHRtoOF9O2W5s6W6cSQ6OsQagE9V1OT++eW6cCX0OnXjYuB3uCW5s6Txc2Q6dfRtaaA6eOW5siW6faQ6OvRtqeB7u2Q7uKQ1uOQ6cLWj6eD+OGT+/CW6cGbzuLVrJmF9PyW5f2W6faQ6uLRtoWF9eqSwOSW6cGX1NHRtp6F9MCW5suW6cWQ6eXRtaeF9NWW5vaW6O2V/tnRtrqF9O+W5vyW6ceQ6vvXkKaF9+qW5eSW6ueQ6uPRt6yBw/GW5v6W6uSQ6frRtoWF9/mT8tuW6eeQ6uLUoZSF9OeQyfCW6uWQ6eXRtq+F9+GW5tGW6faQ6OsQGw+D8tGd1dSW6eOWyv7RtqWF9++W5vaW6euV9OHRtoqF9PKW5+2Q0N+U9OjRtamA4u6dxuOW6O6VzdTRtrqF9O+R3eeQxvWQ6cbXsqWF9MCR3eeSxviQ6vvUhpeF9+qW5smW6O2W48vRtqmF9MWd1diW6euU4cDRtoJSTY3s5Ybj+4rc9YqzvM7n7oj37Iz0xozy5Iqzvc7n7Ij0/oz36Yzyz4qzrs7m9431+oz07Ir00oqzj87n247y3YfH04zyx4qytsjv/4j37oz0wozy54qzkcjC0o/N74rRw4zz6kseFcne9Y7M04z0z4nv6Iqwtcnb5o7//Iz3+or64oqwvMv6/Yj0wIz08Yzz6o2Iv8jI74j39Yfc2Izx6YqzqMncz4j03Iz0wYzz6VDUq6WF9MCQ6OKQ4/qQ6eXUqoiF9NWW5vaW6O2X1PjRta2F9PiW5seW6u2X0/zWjaaF9MWW5umW6c6Q6cHXvp+F9+GQ7+iW6uWQ6OjVqoyB6cuW5f2T9O+W7MPXsqWF9MCW5viW6cmQ6ebRto2F9P6W5uuW6O1RNUVpFcrB/oj0yYrb94zx4oqzu8jB/oj02Yz344nv4IqzkM7n7Ij15Yz0+4zx5Iqzic7n0oj0yYjc5Yzy14C1us7n2Ij064z16Yfa/Y2Mls7k8Y766YrwzYzyxoyPlc7n0oPK84z0y4zyzoqzus7k8Yj0/oz07InG6Yqwu87n0oj0/oz16or8/4qzpsjp44j37InP/orx8Yqzn87n4oj0wYz16YfJw4qzmcj964j37Yz0xonm3I6isc7k54j08Iz0zozy4oqzs87n04j06Iz0yIzy/Yqzs87m90lZRVaT9OeQ6cbXmouF9NiS/NuW6fiQ6cLXp7yF9OST++eW6ciQ6fDRt6+P+N6W5sGW6+mQ69XRtLOF9MCc8c2W6uCQ6uLVqIiO2POW5f1Ei+7Xjt6D1K/nlun+hO7di+/yjvSX0pTSlurbgvPqjeDDi+iZ1KzMlun/hO7Li+7qi+mw3ob+nMr4hO7fjuXmgNq11K/ulun/hO/0jd/8i+in1Kzpkt3vhO7ki+34jcSU1KzVlur5guXMi+7+i+iM1Kz/luv3RUNXjcv8i+ic0LvUlun5hO75ge72i+u+1KzAkOzPhO3+jvP7i+iV1Kz/luv3g9LmgMXMi+ic0p3plurghO7fjNf+gMON1K/0k//LgNLbi+7ki+iY1KzilurmhO7di+/xjcSR0ILmlurbgsv8i+38i+u40LbIlurej+jfjef1i+ug0bjSlur9gPTBi+7qi+ih1KzOlur5hO/0jdbHjvWZ1KzYlurShO7bge74i+ug0oPulun/hO7Li+7qi+mwFXBKLklEV4np4Izyx4GUvMr9wYj08Iz0wIr85o6bnM7n+YLy6oz0wozx44+uv87n0oj0/oz16ojF8oqzps7k/oj35Yz0xozywI+7vMvyy4j0/oz36ozyxoqwpcju84j09oz344zy+4qzn87n0oj15orM3Invw4qzmcvT9Ij364z05IfI1YqzuM7n34j37Yz01ozy8YqytcXZwoj04Yz36ozyxoqzmM7m+Y7M04rz7Yzyw46fo87n/Yj39Yry0ozy8Yqyus7n3Y3E3Yz36Yzx44qzl87n5Ij0wIr85Yzyw4Cyhc7nyoj02Yz08Yzz6kseFcncz4j0z4z0xojH7I+vqM7n+Y7b+Iz3+ojG+IqzhM7k8Yj0/oz07Inv4IqzkM7n7Ij15YntzYzyw4Ggo87n8Yj0+IjN6Yzy5Iqytsnd4I/P7Iz37IrezoqzhM7n247IxYz0z4fM/IqzlM7n04j06oz01ozy8Yqytcvi6oPZ+oz3+ofb6IGjvs7n3oj0/oz344zy+4qzn87n+Yj15onZyYzyxo6Kts7k547k24z024zy1oqzrs7m90lZRYb05ozy/IqzoM7k8Yj0/oz07InD/4yyrs7n0o3H3onjxYzy/4qws87n7Ij044np4Izyz4qzrs7n+Yj15orM3Invw4qznMj25Ij09oz0zovO+4y4rM7n24PHyIby+Yzx+o2Pq87k/o3s5Ynp94zyz4qzrs7m947R+4nu3Izy44qzoM7k543N/Iz34Yzy/4qytsv66Ij0yYrw4Yzx+o+Hg87nxoj37IjK+on2y4qwpcvuzoj08Iz0zozy54qzl87n4Ij044z16k0uRDIQ0pTSk/fegdXjje3qi+i+0ortlurLhO3+jvP7i+iV1Kz/luv3g9f1jdbHi+ic0IDylur9gv/9i+38i+ip1K/0kNvkhO7ii+7pi+iW0ortlun0hO3+i+7bi+mzBh+A6eOW5uOT7eOQ6fbRto2F9PyW5uCW6cWQ6uPRtpOF9PCW5fyW6O2V9czXjpmF9MCT6+6W6c6b3uPRtrSF9+mW5sGW6ceQ6OjWjKeDzN+R38KW6cSU3evRtaKF9+KW5vSW6uSQ6uvRtoOF9/mQ7+mW6f6Q6c/Rt69EWUlEVonp4Izyx462kc7k/4j064ry0ozx7Iqzrs7n8Y3p74z0z4zy8Yqytc7m+Y7M04rz7Yzyw4+Djc7k9Ij0zYz0+Yzx5Iqzh87m+Ij0z4z07Izy7o+CoMvq9Ij0xoz0z4by0IqwpM7n1Yj35Yz0xozyx4yMu8vk4Yj08Iz37Izy8Yqzs8Tj+IzIyYz0z4zy8YqytcjC0oj06oz0wonC0o+kms7n2o7M04nt5ozy+YqznMj964j0/or9zInlxYqwtc7m9Ize7InB1ozywoy7usTmx4j0wIz08Yzz6kseFcjJ54j08oz05IrR/4qzoM7m9I3F8In56YzyyYqzu8jg8I7l9oz05Yzyw4qznc7k/o3p74z0z4zy8Yqytcncz4j0z4na/Izy0YqwvMvl8I7V1oz044zx4YyCps7n4oPC+obuyozx+o6Pmc7n+oj0z4z16YrM64qzu8jI/I7b/Yz0/4zy1oqzrs7m943Nzoz044zy7ICRqMnc/oj0z4nMx4f70Yqzu87m9Ij09Iz0xonv4IqzmcTw/oL07IfU5Ir4/YqzkM7n7Ij15U0oRDRRj96S1K/nlur6hO76i+35i+ic0bHulurShO7si+/xjNGy0pTSlurbgMLhi+77jfm61K/pluruhO3ni+7ki+iU1K3nk/bQgtbBi+7LjuWz1KzFlurThO7xi+78i+uw1KzIlunnju7Ni+3gi+iV1KzplurVhO7gi+73i+mw05fclurNhO7bjuvsgMWv1K/0ncP1j/78i+7Yi+ir1K/tlurmhO7di+7/i+mz0bDDkNLBhO7bj9fyi+ug0onMlur6hO7ii+7Ni+ir1K3kV0dXVl2T9OeQ6cbXsJeOx9CW5seR0ueWxvPRtqGP8uaW5sWW6uSV9OHRtoqF9PKW5+2Q0duV9MLRtoOF99CW5NOW68SQ6cHRt6GCzuGQ3tuT9O+W1uXRt6CF9MWdz++d+eaQ6cLUhIWA8eSW5+2QzMiQ6eTRtoeOx9yW5uuS4caQ6cbXjpmA7eWW5v6W6cSW8/fRtrqF9eqQ3tuT9MSQ6cbUopmB5e2W5seT7PCbxPTRtoaCyNSW5syW6cmQ6ebRto2F9P6W5uuW6O1RREvXsYGF9MSR2vyW6ceW1+rRtb+A4N+W5ueW6uSV9OHRtoqF9PKW5+2S7M6U+O/RtoaD/OaW5tec6N2Q6unRtaWF9+GW5+6d3tyW7erRtb+D7tGW5e6W6uSQ6frRtoWF9MyT+sqQ0duQ6cfRtZSF99SW5NOW6+eQ6eXbt7KF9OSW5sWW6uWQ6dfRtrSF9emS+s6S9M+Q6cHblLKCz+CW5sGW68WQ6tPRtI2F9/mT8tuW6eeQ6uLRtr6F9MOW5uOR0O+U/cPRtoOP4+Cc5uSdyeOW4/zRtoqF9PKW5+1XNTJfSgpTQlkPGgVXXRRXGx8BAQdVFRdEk9vihO3ni+7Xi+ij1Kz5lurxgfb3jvPsi+id0bXDkO79iNP9W4zz9F3Uq6WJyeKW5+2W6fyQ6cfUrq+A6fSW5sCW6O6V/tnRtrqF9O+S9d+QyuyQ6u3WjZeP4/ic8c2R1+2Q6cfXk6SD+f2W5siW6O6V2P7RtoiF9OCW5sWW6euQ6e/RtoyF9MCS8d2W6uOQ6eXUjbGF9NWW5eWW6dGQ6fDRt6+D0cyW5uKW6cWV2dPUoYCJyeOd3M2d6diQ69LXk4qF9OaW5sWd2tiQ6e3VvoSF9tCQwv6S3Ouc1ODRtoKF9eqW5vyW6cGV8evUq7KF9MuW5v6W6cBCgemD3rv1kMTohO7+i+7oi+iU1Kztlun8gd7Pi+3yi+iU1KzplurVhO7gi+73i+mw05D1ncHKjvLXi+7Ui+id0LDHkvfVhO3njeb5i+u71KzMlurxhO7mi+7bi+i+05Xmkv7fhO7bjcH7i+u41KzNlurfhO3/i+7Ni+ir1K3kQY3p74rL5Ir+4oqzvM7k/Ij0yInA6Yzx5Iqzu8X2yIj0xojo6Izy54qzmc7n0oj15or+9YfByIqzo87n3Yj0yIrL5Ir+4oqznMjJ8Yj0/Iz344zyxoqzu87n/4j0/oz08Yzx6YqzkM7n7Ij15Yz0+4zyxo+rtcv66oj0zIb014zy+YqzqM7n8Yj0yYz0x4zz6Y62kc7n1oj0wYjn2IrR64qzo87n3Y7R7oz04Izx44qzpM7n3Yj0wIz08Yzz6oGMqc7k9Ij37Iz204rP/YqzlMXQ/4j0/oz204rXz4qzus7n347Q9ojB7Izx+oy6sM7k/oj0z4z07Izyy4qzqM7m+Y393Iz35Izywoqzs8vXz43jyoz15Yzyx4qytsX2yIj0xojo6Izy5YqwpcjY8Ij0xIz0zozy44qwvs7n0oj35Yb07Yzy54qztc7k/4j02Yz084zx+4qytcTm84j0zIr/0Yzy54qzmc7n2oj15ojoyYjvyI+rtcTw5oj0yYjX0ovM9Yqzn87m9I/P74rb8ozx+lHXvp+F9NWW5siW6cSV4vjRtqWF9+CW5vyW6ceQ6OvWirSB7NaW5uOW6e2Q6uLWjZeF9NCW5saW6O6Q6frRtoOA7OmT+/CW6v2b09TRtqKOw+GW5ueW6uaQ6uXRtpOF9PKW5+2d6saQ6frRtaeF9eqS+8+W6uWQ6cfUgqiF9P6W5+6cy/CVxNvRtoOAxsmW5sCW6O6U7MjVp6uF9MWQ9+eQ89yQ6c7RtrSF9emT8MaW6u6Q6cLWi7yF9+uW5vyW6ceQ6eXRt6yD0eSR3Mqc8eKQ6cfWi5WF9NiW5f2QxueQ6uPRtpOF9PKW5+2W6dGQ6fbRt6yF9PiW5sGT8e2V9PbRtoKCz9GW5sGQ7cqQ6uXUrJKF9+SW5eWW6ciWx+vRtrqF9P6W5euS7MmQ6uPRtb+A8fSW5veW6uuQ6fDRtqmP1eiW5siW6u2Q6evRtaeF9NWW5vaW6O2V/tnRtrqF9O+S3+6W6cCQ6OjRtpOF9PGS/NeT4eSQ6vvRtaWF9OSdweSW6cmQ6eLRtaSAwtqW5uCc/s2Q6ubRtaaF9PiW5seW6O2V6MzRtqmF9Myd0PKc882Q6vvanp2F9+qW5sWW6euQ6frRtoWF9OeW5+6T8MqW7eHRtoOCz9Gc8fyc/s2X1+vRtoOD2+OW5eWW6cSQ6cPRtaeF9NWW5vaW6O1RREtBQkALEBlXXU2T2PiQ6vvRtomF9PqW5vCW6euV8evUq7KF9MSQw+Ca1OdEi+muD8v6/YTJ7oz16onp+Yqzos7n3Y/P74rb8ozyxoyWrc7n4Ij0wIr9zInlxYy4rM7n+YPl2oz0yYzx7Iqzrs7n8Y3s5Ynp94zyz4qzrs7m94z83oz0w4zy4oC1ps7n3Y/P3Ybj+4blyo2Ntc7n24j274z2wYzw/oqxnM7n2oj15oz0+4zyxo+rtcv66oj0zIjdxozy5Iqzic7n/oj364z01ozy8Yqytcjt14j044z0z4jH7I+vqM7n4oj0zYz07Izz6Yqzqs7n247V04z0z4fM/I2IvM7k54j08Iz0wozy7Iqyts7k547l74fd6Ifi4YqznM7n4oj0wYz054zyyIqzos7n8Yj15Yz04ob0+Yqzmcjt4Ij06oz0z4zyx4qyts7l6Yj224z24ozx0Yqws8Xh3Y3s5Yr65or2zYqwpcjb5oj0wYz0w4zy/4qzqMjj/YPU64nhx4r00oqzu8rA9Iz8zoz0z4zy8Yqytcjj0Ij0xIz0zozy44qwvsnbyoj04Yz16Yzx+oyMjsjc4Ij08Iz0zozy54qzl87n4Ij044z16ovJ0oCkpMTw14/K5Yz0z4zyx4qytsv85Ij08oz0z4fb6IGjvs7n+YP49Yz054zywoqwvc7k8Yj0/oz07Inq6o+uqM7n0oj35Yz06ozx4oqzic7n7Ij15YrRz4r774qzncXPxIj03Iz0wYzz6Y+Ei87n4oj044ns6obl+4yKmM7n3YPl2oz0yYju6Iqzs87n6o7V04n86Izx+oCzj87k5oj0wIz054zyyIqzos7n8Yj15VeT9OeW1uXXuqeF9MCR3++Q0smUw+LRtoyA2MmW5tGW6cyQ6c/Wj6eD+OGT+/CW6cGbzuLVrJmF9PyW5f2W6faQ6uLRtoWF9eqSwOSW6cGX1NHRtp6F9MCW5suW6cWQ6eXRtaeF9NWW5vaW6O2bzuLVrJmF9PyW5siW6cCQ6OjXkKaF9+qW5vCW6fyQ6cHRtb+F9eeS0fWW6f6Q6uLdi6KF9++W5e6W6uSQ6OTRtoaD/e2W5v6W6O6Q6u3RtayF9+CW5seT2dWQ6ujRtrKF9+mW5sGW6cCV4eLUo5OF9PyW5smW6eCQ6cnRtriF9O+W5+2W6fKQ6uXRtqGB0uCW5sGQxvCQ6uPRtoOD1d+T7u+W6v2X1fXRtaeF9NWW5vaW6O2X1franZKF9MyW5sCW6O6W7t7Uv5KF9MOQ4diW6fCQ6e3blJ+F9NSS7saW6ciW7uzXtpmF9OCW5eaQ7tiQ6eHRtamF9PKW5uuT8e2V9PbRtoqF9PKW5+2T8v6Q6e3Uq6WF9NCW5saT0MaQ6eLRtqmF9+mW5sGW6v1Cjv6XBsj964j0yInk6ozx44qzpM7n3Yj15Yz09Yzx5Iqzl87n5Ij0wIz16YjU44y9lM7n24zj1Yz35Izyxoy1jcvwzIj064rR4Yzx54qwvc7ny4j0/oz16k1fShBXVl8DGw9XXU2T2PiQ6vvRtomF9PqW5vCW6euV8evUq7KF9MSQ3tuT9MSc1OEDBs7m6VpHgfP9h9P6i+mw05XmkNLBhO7bj/nBi+u+1KzqkOzPhO7Ti+/yjtml0aHnlurUhO75j+vVi+u41K/ilurshO7xjvbxjvWt1KzBlurshO/3i+//jdCG0qvjluregd7Pi+3yi+iY1Kz3lun5hO7Fi+/+i+ia1KzilurzgOvTi+35i+iV3qzelunmhO7Vi+3xi+ic1KzJluv0gtbBjvf9i+ij1KzNkNX5ge3hi+7ki+u21Kz/lurxgffqjfTti+u41KzBlurshO/3jcvUi+i/1KzMk9rPgfnYi+7cjdCG0bXolurkhO7ejfTti+il1K3nkNLBgfPei+7cjvyG0L3glurdhO/0juvsgMWv1K/0kdfohO79i+34i+ih1KzOlureg9LKi+7Qi+iU1KzplurVhO7gi+73i+mw05fcnP3mjvnXjNDxi+ic0p3plurghO7fgM7/i+i/3qzzlurxhO33i+/yi+ih1KzIk/L3gfPqi+7cjv6b1K/nluregszFi+3hi+i51Kz3lun+hO7bi+7/jfm71KzBlurshO/3i+7gi+ic0bTkk/fqhO7ejeXKi+i91KzIlurahO/0jNX7jceo1K/0ncLFhO30i+7Zi+i20qbhk9vihO7Si+7qi+mw34f+lurxhO7dgc/Pi+iM1K/qlurhhO7di+7ci+mz0qPdkNLBhO7bX4r62oqwpcr9247b7oz0w4jG9oqzlM7n04j06Iz0yIzy/Yqzs87m94j07Yby+Yzyz4qzmM7m9I7M04npw4zyxoqwjM7lyYj2zIz0wIzz5I2JvcjfwY3p54rL5Izz5YqzmcXO9YPk7oz0w4nAwI+2uM7m947RwIz05YzywoGAgM7n8Yz8zoz0x4rK3I+quc7n5Ij0yYfl1YzyyY6vt87n8Yj0+IbVxYzyz4GUvMr9wYj0/oz0wIzz6Yy/vcju84j0yIvN5YfV6Yqzl87n3Y794Yz044zx4oqzic7n7Ij15YrM3Izy5I+quc7n5Ij0wYnA6Yzx5Iqzu8jC/Ij36Iz3416V9OHXuqeF9NuR3Mqc8eKQ6eXRt6yF9OmW5sWW6fCQ6cfUhpeA48aW5sGc6caV9PbRtoqF9PKW5+2Q0duV9MLRtoKF9eeT1tWW6u6Q6uLUrq+A6fSW5+KW6ciQ6cbRtoeF9OSW5+OT/duQ6eHRtaaA7OmT+/CW6OKQ6cHUhpeF9+qW5smW6fiQ6dfRtquF9PiW5seW6eOQ6OjWj62B4MGW5sGQxueQ6uPRtoaF9MGW5eWW6dGQ6fDRt6+CyPidzdCc9c2Q6c7RtoKF9eqQyP2W6fqQ6cHXiLSF9PyW5vqW6ciW7eTVoYaF9Oed99KW6c6Q6u3RtrSF9O+T/u2T9PCQ6c7RtrSF9emR3eeQxvWQ6vvVgrOF9+CW5vyW6ceQ6cbRt6yCyPiW5f2QxueQ6uLRtr6F9MOW5siW6u2Q6evRtaeF9NWW5vaW6O2U7MjVp6uF9/mW5viW6cmW0d3Uq4aF9MCQ5/2W6uOQ6uLRtoOF9OeW5+6W6fyQ6cfUrq+A6fSW5uuW6c6Q6dnRtb6P9NSW5v6W6fCQ6e3Xio+F9MyW5vaW6O1RFUUQRUwIHigZCBwQSlUoSo+ut8rT94j2zoz224zxx4qzmMjC0o7l7oz16or2wI2PpM7k54L1/Yz0/4zyzoGNis7n8YLXz4z0xorP34qzs8ne9Y7M04z0z4zy8Yqytc7n6oj0x4z0/4zz6YCzvM7n+YP8yIz07IrK3IqzjM7n3Ij164ff14re+IqznMnf4oj0xIz094jH7I+vqM7m+Ij064rL5Izyz4C1us7n+oj0zYz34ozy1oqzrs7m947+xYz07Izyxoqztc7k/o3s5Ynp94zy04qzns7m9IzB44no94zyx4yCuM7n4Ij06Iz16YjR0oycqM7n3o7b74z35Izx446ds8j9x4j0wIz0/4zyzoqzuM7n1Yj08oz07Izz6kseFcv69YzA5Yz2wYzw24qwmM7n2o/Nyorl4Yzz6oGNis7n8YLXz4z0wIrj+YqzvM7n8YLXz4z05IvJzI2Ipc7n3o3owoz344zz6Yqxls7l34j26Iz2wozyxoqztc7k/o/N54rM3Izyz4qzrs7m94P8yIz07Inq6o+uqM7n3oL11Yz36Yzz6Y+3ucTh+Ij0zYns6onv94qznMjI/Yj37Iz16ozy+4qzmcju8oj37Ynu14zy4Iqzu87n0oj06oz35Izy2IqytsjfwYj0yYjA6ozx54qwvc7n3oj0yIjX0ozy44qzncvv/o7K+4z04Izy5I+cvM7k/4j02Yz08Yzz6kseFcv69YzA5Yz2wYzw24qwmM7n2o7l7oz16onH1o+7vM7n4Ij0yIz0wozy7Iqwtc7n24j0yYz16Yju6IycqM7n3ozc6oz014vL4oqzu87k/o/N54rM3Izyz4qzrs7m947/4Ijv7IzywoyWvsjq44j39Yj+8Yzy7oqwv87k/4j15onizYzz7YqzmcjW+oj08oz0wonn0Yyks87n24zc6oz014b05Yqzms7n+Yj15orM3Invw4qznMjszIj044z0zozy5Yqzic7n7Ij15U1ZSonv6I6Htc7l3Ij21Iz3x4zyx4yCuMj2/Ij15Yb044zyxo+Blc7n2ozc6Iz37Izy44qzkM7m9I7RwIz05Yzywoy5qsXU1Yj0zIz0x4rj+YqzvM7n34j044vN6IrK3IqzkM7n7Ij15Yz09Yzyxoy6sc7m9I7p+Ir62IvO9Iqwvc7n3Y/P3Ybj+4blyo2Ntc7n243g04z04Ijo3IqzoM7n3oj0yInp6IbywYqzkM7n7Ij15YvO4orK3Iqzmcnd4IPL24z014zy5Iqytsv70I7M04vOzYbq5YqzmcnazYj01Iz3+onC0oqwts7ny4j0/oz16k1fSo+ut8rT94j2zoz224zxx4qzmMv63o7l7oz16oney46pg87n3oPd54z04Izy2Iqytsvj+4Ly6oz0w4by5oqzo87n4oj0+Iz07IvL6IyLg87n0oj0/oz16onl2IqzoM7n8Y7++ofHyIzy/Iqzn87k8Y7RwIz05Yzywoy1jcXUzoj0yIn7z4zy4Iqwts7n3oj15Yz094zyyIqzoM7m9I7b74z34ozyxoyLg87n3oPPzIz0w4zyzIqzps7n6ozK9Ynwy4zywIGUvMvDwIj35oz0x4zz6YyNss7n747L64z0xorK3IqzmcXU1IzhxIz0w4zywoqwvc7ny4j0/oz16k0uREtAT2QIARkaRVVXjejVjv+L1KzJluv0gffqi+7dgMGy37zvlunnhO/5jNT5jv6X1Kztlun8hO7bgM7/jeKn1K3rluregsv8i+77i+it1K/klurbhO7Si+7qi+mw0qjOnOjdhO3ni+33i+u50pLjnc30hO7ai+7xi+u41KzYluruhO3mi+/xi+iM1Kz8RIj0w4b00Izx+4qzkM7m9Fmc596c/vyU3vPRtryF9M2W5tCW6cmQ6ebRto2F9P6W5uuW6O1RREtfWEMSHSUaEwpXUjQoSoyiv8XO9YPk7oz0x4zz5I+ng87n/Yj37Iz15Yzz6o+kh87n4oj044z0+4zywIqwpcjE4oj344z08Yr65YqznM7m9I773IrM3Izyxo+cvM7k/4j39Yj874zyzYqzps7n04j06Iz0yIzy/Yqzs87m90lZRYz04ob0+Yqzmcj2/YPd54fk4Yzyx4qyu8XA/ozu04z08Yzz5YqytcjfwY7S7Iz0w4nC0oqwts7n6o3hyIry0ozy+4qzqs7m9I3p74npw4zyxoy0usrkzI3R+4z05Ir50Yqzus7ny4j0/oz16k1fSo2PpM7n247l74fd6Ifi4YqzmM7m+Y3Nzoz36Yzx44qyus7m947z0Iz04Izx+o+micrb24j0/oz344zywIqytsv+0Ij02Yz0z4rP/Yqzus7n74j37Yz01ozy8YqytQ87WTBXgv/9gMfzgPi71KzJluv5gdXpi+3yi+u51K3rluv3j87di+7Yje6I1K/tk9Hjgu3si+7ci+mz1Kz1lurbgfP9i+7dgfSr1Kz3lurghO7bjNfei+iV3q3Ulun0hO7Ti+78i+iS1KzzlurxhO/3SkNRj9Gz1KzIkPv9j8f1gP76i+id1K3qnOrNhO7Di+/+i+mw05b+lur4gv/9i+73i+ic3qrplun9hO3/i+/ygNqY1K/0kdP/hO7ni+34jvW61KzNlurihO7Ti+78i+iS1KzzlurxhO/3SkNRjNSh1KzIkPv9j8f1gP76i+id1K3qkdfkhO31i+/+i+mw0LHGlun/hO7bgNzZi+i+1K3nk/PQhO7bjNPLi+iB1K/0k9rPhO30i+7Ni+ir1K3kVzZZPE2Q+OebwOnapqSF9MSW5+OQz+SQ6ujRtaaF9eaW5+2Q2OCQ6fzRtqKD0uCW5e6W6fCX0tPRtpaF9MKW5+6Q0duV9MLRtoaD0cyW5uKW6cWW38fRtqGF9M+W5uKW6dGQ6fDRt69EWUmS3+6W6cGW+OHan62O5OKW5sCW6OOb6ffRtqKF9eaW5+2S3NaX0+LRtoWO3/OW5uuW6cCQ6OjVgr2O3v2W5f2T6MqQ6eXRtreCzeuQ3cmd6fGQ6e3RtouF9OSW5s+W6fqQ6e3Rt69EWUmR2vyW6cGW+OHan62O5OKW5sCW6OOU38DRtayF9+CW5+KW6O2U3+PXi5iF9OeS0fWW6euQ6fbRtaSF9eqT4+CdxfeQ6f7RtouD//CW5f2T4vOQ6ebUrq+P4/iW5f2R1fOQ6crRtouF9elXOkMuSorj4IGat8X3/Ij0yIz15Ir8/4qzps7k/oj16oz16obT1Iqzic7k+Yj084z0wIzyx4qytsnd/47M04z0xovP0IqzhM7n247wwor6y4zyz4qzrs7m90lZRYvP0ozyxoyiv8XO9YPk7oz0x4zz5I2KtsjJ0oj0zIz15Yzz6o+ut8ju6Ij0yYz02ozywIGat87n+Yj15oz09YzyxoyMu87n24LjxYvK6ozx+o+Djc7k9Ij02Yz08Yzz6kseFcnb5oj0yYrl4Ifb6IGjvs7n2oj164vJ+YnkzYqwpcjI/Yj37Iz15Yzz6o2Ops7nyoj39Yr84ozx44CSpsjawIj37Yz0x4zz6YqzpM7n243p74z0x4fQ546pmc7n3o7y3Yz01ozy8YqytQ87WTBXgv/9gMfzgPi71KzJluv5gufzi+7ii+u51K3rluv3gNnvi+7ii+u51K/klurbhO7djcv6i+i61K/tlun3hO7bi+3hi+mz1Kz1lurmhO7Sjef1i+ij1KzAlur6hO7Vi+7mi+i21K3kV0dXhO7/gejii+ic0r3uncP1j/78i+7ci+m+05fuksXigur9jt7Ji+m/1K3kk87IhO7ii+73jNO60oP8lurOhO7ci+/yjey61KzNkdP/jvbli+3hjtiI1K/nlun+hO7mi+7bi+mwFQFEkNT2hO7bjf/7gMGy37zvlurahO/5juXCi+i61KzMlurxhO/4i+/xge6/1Kzzlurag9f1jNXJi+iV0aHnlurqhO7vi+/yjv6b1K/nlurej8f1gP76i+iZ1KzxlurThO76i+7Ti+in1Kziluv3RTJZM02W+OHan62O5OKW5sCW6OOV89HRtqCD8tGW5vaW6OKQ6Ovbl4CF9MWR38KW6cGV/d3Vp6uF9MSW5+6S3PaQ6cfWj6eF9MyW5sGW6dCU3evRtaKF9+GW5tGW6faQ6OsQGw+F9OGc4P6W6cGW+OHan62O5OKW5sCW6OOVy/PXupWF9PyW5+KW6O2W89PXmbeOx9CW5sGdzuSU893RtrqF9MSW5+6W6fyQ6cfUq6WF9OeR3++S/cWW4tDRtqCF9NWW5vaW6O1RREvWir6F9MWQ9+edwO+b+eDRtoKF9eeTysaW6eCQ6OTRt6+D0cKT1/iW6cSW38/XuJ6F9P6W5eOW6cWQ6e3Rt6yA6euR2uGc8f+Q6cfbtqaD/v6c4OCW6v2WxuHRto6F9M2W5+1XNUMoSoyiv8XO9YPk7oz0x4zz5Iycv87k/oj16oz16onC0oqwts7n6oj2/Yz21Izx0YqwpcjI/Yj37Iz0+4zywIqzu87m9Ij09Iz0xonv4Iqzmcvyzoj35onj0Yzyz4qzrs7m90lZRYvP0ozyxoyiv8XO9YPk7oz0x4zz5I6Frc7k547J8oz054zz5Yqytcja4Ij06or6/4zy+YqwvMTh+oj0yYvN4obq+Iqwpc7m9I7w74z0w4vP9Yqzv87n04j06Iz0yIzy/Yqzs87m90lZRYvI+4zyxoyiv8XO9YPk7oz0x4zz5Iy0gM7k8Yj08Iz08Yzy5oqznc7n8Yj16oz16or134qzqM7n8Yj35Yz0xozyxo+jtc7k/4j0/oz05ozy5IqytsrB/oj0yYvN5YfZ14qwpcnb6Yj37Yz01ozy8YqytQ87WTBXgv/9gMfzgPi71KzJluv5gcLXi+7Ni+u51K3rluv3gMT+i+7SjsSQ1KzYlun+guTyjt/ki+i+1K3nksz+hO7bjNPLi+iB1K/0kdbphO3/i+7Ni+ir1K3kV0dXhO7/gejii+ic0r3uncP1j/78i+7ci+m+AxWA7Omc8fyW6OKQ6OvXvI+F9O+W5sGd2tiQ6e3VvoSF9MSW5+6Qx/KQ6eLRtraF9M2W5uSW6uaV2dPRtayF9M2W5uCW6c+Q6fzRtqmF9elXS02R1fyQ6cfXp6WO3eud9uaW6cCQ6OXVq42F9+CW5+KW6O2U9cjVq42F9MSW5+6W6fyQ6cfUq6WF9O+W5s6W6d+Q6vrRtoOCzv6R3eSW6ciQ6fDRt69EKEcuRYrl4Ifb6IGjvs7n2oj164r6/4zy+Yy9oc7k/oj16oz16ord94qwvc7n2oj15onP/orx8YqzoM7n6o/P3Yz0xozywIqzpM7k+Ij0zInozYzy1oqzrs7m90lZRYrYzozy24qzmcj2/YPd54fk4Yzyx4qyuxyF9M+T0N6W6eCQ6OTRt6+Dz+iW5uCT3eqQ6ebRtaWF9+GW5+5Ei+7Xi+ug0ZrXlur6geHti+34jvW61KzNluv3RUNXjNLgi+ic0r3uncP1j/78i+7ci+m+0bnYktbbhO7ii+7Zi+i21K3rluv3gt/6i+7mi+iY05XrncHKhO7ai+/yi+ih1KzIk/f9hO7ej+b0i+iX1Kz3lurThO76i+7Ti+in1Kziluv3RTJZM02W+OHan62O5OKW5sCW6OOV2dPRtayF9+CW5+KW6O2b197RtquF9+mW5sGW6cCQ6OjXjpmD8+6W5sSSxfuQ6eHRtb+D8tGW5vaW6ceV2dPRtayF9+CW5vyW6ceQ6OsQGw+Cz9GW5sGQ+OebwOnapqSF9MSW5+OT7PCbxPTRtb+O3eud9uaW6cSQ6OTRt6+A9faW5syW6cmQ6e3RtaaF9MuW5v6W6ciQ6cbRt6yCyfaW5eCW6uWQ6dfRtraF9/iW5+1XRE2X1frRtoOD5eOdz++d+eaQ6cbRt6GOx8Sc4P6W6OKQ6OvXjpmA6cCW5sSQ+P6Q6fjRtouF9eqR2vyQ4vSQ6vvahYKF9+qW5eST9OeQ6cLRtrqF9M2W5uCW6c+Q6fzRtqmF9elXOkMuSorj4IGat8X3/Ij0yIz15Ir65Yyypc7n4oj16oz16oje/Iqzv8j2/Yj36Iz084zyx4qythxUk/f9hO3njdH2i+it1Kz8luregsj+i+3yi+iU1KzplurVhO7gi+73i+mwFQFEk9rPgfnYi+7djfm634Xmnfr8hO7ai+//jdCG0bXolurkhO/4i+/xj+2U1K/slurbgd7Pjvnei+id1K3nk/bQgtbBi+7dgO6Y0qXgluregvTri+7ki+iU1K3kV0dXgtD2i+7djfm634Xmnfr8hO7ai+//jsam1KzflurfhO7xi+/+i+mw05bwkdHPhO7bjdbHjvWZ1KzOluv0j+jfjef1i+ic0pTSk/fehO7ajefWj+Cb1KzBlurshO/3SjJfM0vXp6WO3eud9uaW6cCQ6OXVgI2F9+qW5eSW6OKQ6OvVgq+F9+SW5eaW6fSQ6uLRtr6F9MOW5siW6O6V9czXjpmF9MWQx9uT4e+Q6eXVnpeF9OaW5tGW6faQ6OsQGw+F9OGc4P6W6cGW+OHan62O5OKW5sCW6OOW8/fRtriF9MGW5uuW6OKQ6OvXk4qF9OaW5sWd2tiQ6e3VvoSF9MSW5+6Q0duV8OfRtryF9MWcx8KW6cibzuLVrJmF9PyW5smW6O1RREvWir6F9MWQ9+edwO+b+eDRtoKF9eeT8tuW6eeQ6uLRt6CF9emS+s6S9M+Q6cHblLKCz+CW5sGW68WQ6tPRtI2F9OeW5+6T9cqW0d3RtoOP9OCW5f2R1fOQ6uPRtpOF9PKW5+1XNTJfSgpTQlkPGgUnH01PE00AGBtbWUpET0mT1/iW6v2Q6c3RtryF9PSW5uuT8e2V9Pbdi6WA7c6Q4uea1OaQ6cfXsIuA49Ka2/WR0ueWxvPRtoJekOLHhO7Li+7Ui+iZ0af3lur9hO/0jcvUi+i/1KzMk9rPgfnYi+7cWYCyhsTw5o7a+oz044zy84qwvM7n5oj0z4z16ojuyY6ul8v/94Lj9Iz3+or64oqwvs7n34j044z0+4zywIqzu87m9Ij09Iz0xonq6o+uqM7n243p54rRz4zyxoycv87k/4j0wIz08Yzz6kseFV4TGAYQFU1PSonD/4qwpc7n0Yj09oz094zy7I+rtcv66oTJ74rR54DP4Yqzmcjh043j3oDJ8ozy9YqzmcjGwYj0wIfK/IvJ44qwpc7n4oj0zYz07Izz6Yy5lc7n8Yj0wIjB7Inu94qzoM7n34j044z16YzyxlvRtomF9/mQyeeW6uSQ6frRtoWF9emW5uWc7/6Q6cbRt6GD8M6W5syW6cmQ6eLRtaSCyNSW5umW6OKQ6vvXiZSDz/6W5viW6cmQ6ebRto2F9P6W5uuW6O1RREtLUkwUEAURRVVXjt/ki+ug1KzClurkhO7qi+73jvCw0bH5mtf9gtbBjvPYh9W71KzIkOzTgfnMh9Ppjc2V1Kzrlurfgd7Pjvnei+id0pTSk/P7hO7ki+7YjfKs1Kzxluv0gtbBjvPYi+id0bjSkvvzhO7djuvsgMWv1KzNkdbKhO7zi+7gi+ia1K3kncHthO7xi+7bgcmO1KzYlun5hO7hi+7bi+id0qPdkNLBhO7bX4r62oqwpcr9247b7oz0w4jG9oqzlM7n04j06Iz0yIzy/Yqzs87m90kIS00YBwEHACxeUkBETxBXgO7eSlUoSoy5lc7n8Yj0yYz06ozx44+uv87n0oj0/oz16orD54qzos7n+o7S7Iz36Yzyzoqytsjp+I7K+4z3+ofV44qznc7n+Yj37orP64zy+oqzkc7n+oj0x4z0/Yzy7IqytQ9KV4zz1oz05Ir2zYqwvc7k8Yj0/oz07Inv4IqzkM7n7Ij15YnE0ozx6YqwvMjv+Ij0zIvN6InqwY6Pmc7n+oj0z4z16Yr7zI+kms7n+Yj00Yz35Izy1oqzrM7k5oj15U1ZSovJ0oy7us7n3o7y3Yz344rT3ICvlc7n0oL07Iz05Ir4/Yqzus7ny4j0/oz16ofZ8Iqzs87n2o786orl+Yzy5YqznMvC6YPd6Yz3+ozz6kseFcnb5oj39Yr+/Yzy44qzrsnc/Y7b/Yz05Iby44qzmcvT9Ij364z3+ovO9Iqwvc7ny4j0/oz16ozy1oqzrcjt4Ij06Iz0+4zywIqzu8jj/Yj0wIz08Yzz6ktvGw+D6dtXXTRXj8b+i+iN05XslurnhO75jeXKi+i90bHulurShO7si+/xjt2M0aTtlurfg9f1jub4i+u61K/sluv0gM3PjcHsi+iY05Xmk+L+hO3nge7Li+uh1KzBlur6hO7Vi+7mi+i21K3kV0dXgfXbi+36i+il1KzIkPfqguDFi+3hjvyG1Kzulun+hO7dge74i+i+0oPvkMXvhO7ii+7Ni+ir1K3kkuLyg9Tti+7ii+ia34vtkvDBhO7ii+7/jeOL1KzrlurLhO7si+/xSkUQ1KzsnOzkhO7bjejJjeyX1K/slunng9f1jdXVjvKK1KzrkOzPhO7si+7bi+mz0YHHlurbg9f1jub4i+i+34vtlur9hO7Ti+7+i+iM1Kz/luv3RUNXj9v3jvSt1K/0kMX9hO3+jcjMjeKQ1KzqncLgg9HUi+7mi+u+1K/tk/f9hO7Si+7qi+mw0p3plurghO7fjvPsgfCi1Kzdlurcg9f0jcDUi+iZ1K3kVzZZRYbXwE1JM0vUtKiD1dqW5uOc8+mQ6dfRtaaA6eOW5siW6faQ6OvatrOF9O+W5vCdwd6Q6cbRt6yO1uSW5f2Q5/mQ6crRtouF9OCW5eaQ4/qQ6e3RtouF9OSW5s+W6fqQ6e3Rt69EWUmR3dWW6ceQ6cfWi7eO3NqW5uSW6uabwdjRtqGP9dmW5tCW6dGQ6fDRt6+P7vqdzOiW6cGX0MTRtoaA6cecxuOW6eOa8snRtaGF9M2W5uuW6dGQ6fDRt69EWUmW5euW6uWV/tDRtb+D0eKW5ueW6uSWxvbbn76F9MCQ9/6W6eCV9OHRtoqF9PKW5+2Q2OCQ6fzRtqKO3M2W5viW6cmQ6OjUoISF9OSS/NuW6faQ6cfRtqGD5eKW5siW6faQ6OsQGw+B0tCQ7PqW6ceWxc/Rtp6F9Oec5uSW6v2a6eLRtb6F9MyW5uKW6dGQ6fDRt6+OyvqQx9uW6ciQ6uvRt6yO1OeW5syW6fCQ6frRtoWF9MWW5sWW6euWyN3Uvq2F9NOW5+1XNUNRjtmGFRc9V43F8In56YzyyYqzmcvzwYzl4Yz05Ir24IqznMv70Ij37Inp4Izyz4qzrs7m94zxxojl7ozyw46fo87n/Yj39Yry0ozy/Yqznc7n+oj0wYrRz4vL4IyWnM7n0oj0/oz16k1fSoGInMXZ5Ij0zYvP0ozywIqzmcv/94Lj9Iz05Iby44qwpcj9647Lzoz0/Yzy84qzic7n7Ij15Yb1y4jGyYqzmMr52Ij06Iz0zozx6oqytsvx3Ij35oz0w4zz6kseFcr9wY3x+Iz05Ir13Iqzv87k/o3p74z0z4zy8Yqytcv69Y79+oz0w4n394qzr87n6oL08orn5In394qzmM7m9I7RwIn/3YrO+4qzqM7n1oj0wYz07Izy1oqzrs7m90lZRYvJ+Yzx6Iy5sMvW4oj064b044zx+oycv87k/4j02Yz08Yzz6o2Iv8jI74j39YvN6IzyzI+KrM7k/Ij0/oz0+4zywIqwtcrN/o3B2Yz0woby0I+4qc7n0oj0/oz16k0uFUUQWkIIAQM3CwAaDE1JE0tzFRc9V43b0or6/ozx4oqwpcjj/Yj0zInE0ozx6YqwvM7nzoj0zonQ1Yzyw4qznc7k/o3p74z0z4zy8Yqytcvc4473/oz0xovL6YydkM7n4Ij064jA+Int9Iqwpcju84j09oz01ozy8YqytQ9KV43F8Iz3+ovO14qzs87n7Ij06Yz0zojl2oqwu87k8Yj0/oz07Inv4IqzkM7n7Ij15YvJ+Yzx6I2Iv8jI74j35Yrw4Izyw4y3ks7k+Yj0wYz054zyyIqzos7n8Yj15U1ZSojR0oGYus7k54/N54z0zIrR/4qws87n7Ij0x4z0+Yzyz4qytsT714719Yz0wofS5IqzusTn4Ij044z3+obr2oqzpc7ny4j0/oz16k1fSoCSi87ny4j364z0/IzywIqzmM7m9I7J8oz05Yr8/4qzps7k/o786oz0w4nv94Crp87n3YLy6Iz3+ojR0oGYus7n4oj0wYz054zyyIqzos7n8Yj15U0oRE0xSlNpFcjDyIj06oz0wozy+4qzn87n/oj37on844zx+oqzk87n5Ij37Iz0wIr2wI2PpM7n+Y7u+Yz34or00oqzrsv6/Yj0wIz08Yzz6oCSscrz34j064b43Yzyz4qzrs7m90lZRYnF/4r77oqznMndzoj0/Iz094vJ4IycrcjC/I3u04z05Ib05Yqznc7k/oj0z4vKyYjnwIqwpcX2yIj0z4z0/4zy1oqzrs7m947R7onu3Izyx4+lns7k9Ij0yYb1y4jGyYqwpc7m90lZRYf94Iri24qzmcj25Ij06Irw4Izyw4yCuM7n4Ij0zYn//YfA74qwpc7n7Ij37Iz0wIzz6YyMu87n0o7RwIz05Yzy54GNo87n1oj0wYz05Yzy1oqzrs7m90lZRYvN6IvJ0oqzmcv/94Lj9Iz05Iby44qwpcvzwYj074z01ozy8Yqytcncz4j0z4vJ8ozy7o2Iv8jI74j0yYrl4Ibl+4qznMrPz4zs2oz3+ovO9IqzlM7n04j06Iz0yIzy/Yqzs87m90koS006SlUoSo2Ijc7k547C3Iz05YfN1Iqwt87nzoj0zofc2Yzy5IyWkM7n+Ij06Iz0wozx44+uv87n0oj0/oz16orQ2IqzvM7n5Ij0yIniwYzx6Yqzu8j2/Ij0wIz08Yzz6kseFcjC0oj02Yz044zywoGav8ryzoj0wIb12ozx6Yqwvs7k+Yj02Yz08Yzy5IqytsTh5ILU6oz0xojR0oGYus7n1Yj09oz0x4jH2IqzvM7n+oj08Iz0zozy54qzl87n4Ij044z16k1fSoCvlcjm54PT7Iz0xof6x4qzos7n+YPc8ovLyYzy/Yqwu87ny4j0/oz16ozy94qzl87n4oP264fHyIzy7Iqzrs7n+4j0zIz0x4nAwI+2uM7n0oj0/oz16k1fSo6pmcvO7Ij39Yfd6Ifi4YqznM7n4oj0wYrkwIzx4oqznMXO9Yj04Yz0wIzz6Yy/o8js7oP14oz05Ij81oqwu87k/o3p74z0z4zy8YqytQ87WUk0JU1PM02b3/TbrI+A8fSW5sGdwtCV/d3RtqGP+N6W5sGT9OeQ6c7RtrSF9emd2P6W6cqQ6eTRtrSF9OWW5vWW6O6a88vRtaGF9PKW5uGW6fWQ6eXUmo6O0siW5siW6faQ6OsQGw+D89yc+vaW6cWW4O/Uqb2F9OeQ4duW6eeQ6dfRtrSF9emT8t+QxfiQ6c7akaaF9+CW5seW6O6b197RtqmF9OeT0eeW6eeQ6c/RtqmF9OaW5tGW6faQ6OsQGw+A6cec+NyW6v2W2PjRtrqF9MuW5v6Q79WQ6fDRtoWF9eqc8c2R1+2Q6eXXvqCF9MCc592W6u+V9OHRtoqF9PKW5+2Q7cea68HRtoKD8tGW5vqW6cWQ6ebRtouD0cyR3+eQzMSQ6c7RtrSF9elXS02R0uOQ6c3RtoOP9NOT7fGd6s2Q6c7aiJqF9MiW5vCW6uaQ6OjXiaGF9OCW5eaQzOaQ6eHRtaSF9+eW5eST/taQ6vvbtpWF9/iW5siW6eCQ6cnRtriF9O+W5+1XNRJfSgRdWVkOOx4YRVUOSl5RUjIQ0Zzck/3YhO7ajvjai+uz1KzNluv3j9DCi+71jvCw3rv1lur5ju7+i+3hjeC41K/tk/f9hO7Si+7qi+mwFQFEnezfgufzi+74i+u70o7WlunnhO7+i+7ii+u534zqkODghO75ge74i+ug0qbzlur+hO7ii+7Ni+ir1K3kV0dXgfP1jefui+ic05Xmk8bchO7bj9Ldi+i/0o3Sk+L1hO3ngfnggein1KzulurfhO7xi+7Ui+i91KzGlurghO7xi+/xSjQeFR9ETzBXgNrxi+3zj/KK0aTtlunnj8n+i+34j/Kc1KzqkO3BhO79i+34jvW61KzBlurshO/3SkNRj+2T0L3glurfgefkjurRi+id0IvnkuLchO/3jvjai+uz1KzIkvDNj8Tyi+7/geSH1KzBlurshO/3SkNRjNO+0LjMk+L+hO7bjdLKjeCA1KzBlurmhO7ojer6i+u50o3SnPbXhO75i+7xi+u41KzYlurshO/3SjJfSloQDXZEk87IhO7ii+7mi+ug0rLck9HjhO7ege7Li+iE1KzOkM/jhO7ii+7Yi+i91Kzik/f9hO7Si+7qi+mwFQFEk+vohO7xi+7Xi+i/1KzIncHthO7xi+7YgOCd1KzincLEhO75jtjEi+ik1KzFlurThO7xi+7Ni+ir1K3kV0dXgMPkgc7ni+iV1Kzilun+gfb3gfngi+i+1K3nlurohO7bi+7Ni+iM3qztlurbj93agejii+iV1Kz/luv3RTJZSltRUjIQ0rPtlunng9Lpi+34jNSu0YjLlur5gtH5i+/2jeOL1KzilurThO76i+34jvW61KzBlurshO/3SkNRjuC53o3glunngd7Pi+3yi+iU1Kztlun8guTgi+78i+ia35LRlurxhO7Li+7oi+uh1K3kV0dXgvPqjeDDi+ic0K/fk8/phO7ejvbxgf+h1K/0kdbKhO7zjNHSjemW1Kzqlur3hO3/i+7Ni+ir1K3kVzZZRVpXUjRRjc270qHwlurbgufoge/si+i+0onBkdH+hO7fjvP7i+iV1Kz/luv3gcjtjcLjgM+51KzJkvTYhO30i+7Yi+mwFQFEkvnFgs32i+7djc270qHwluraj9DIi+73gcua1KzOlurihO7TjNLMi+i61KzYlurshO/3SkNRjv+C1KzxlurxhO3xi+35jv+L1K/0kdP1hO7RgMbVi+il1KzAlurKhO7Ti+78i+iS1KzzlurxhO/3SjJfSl8QDXZEnPbXgu/ni+3hgM+51K/tksTxgvTHi+3hjtiI1K/nlurThO7/i+78jvW61KzBlurshO/3SkNRjNGk34TXlurbgOvJi+7+i+ir1Kzolur5gPnHi+3/i+ic0qjllurehO7fi+35i+iM1Kz/luv3RUNXjcH7i+u505fclunngNrri+34i+iJ1KzPluv0guXui+7cjtax1KzplurfhO3/i+7Ni+ir1K3kVzZZRVhXUjRRjNGy05fclurbge/oj9vRi+ic0bTknP3mhO75j8Lni+i61K/0nOvWhO35i+7Vi+i/1KzYlurshO/3SkNRjuq30o3XlunnjvTzi+3yi+u51K/ulun/hO/0gO/wi+i61K/tk/L3jvnmi+3hjey61KzNluv3RUNXgfLqi+i51KzMkMvBgeb1i+7UjNGy0pfAksD+hO7UjsLRi+iM1KzFlurThO76i+7Ti+in1Kziluv3RTJZSldRUjIQ0bjWkMbihO3nj/THgM+k1Kz/lun+hO7djefXjv+f1KzqkO3BhO79i+34jvW61KzBlurshO/3SkNRjvW605XmkPDrhO7bj+3Kjs2u1KzqnOr+hO7bjfPsjeaC1KzNlurfhO3/i+7Ni+ir1K3kV0dXgefljvHvi+id0bjWkMbihO7Sj83Ji+i51K/nlun+hO7bi+7/jsSR34rFlurShO7si+/xSjQeFRRETzBXgeb+jvvNi+ir0Zzck/3YhO75jsPSi+ug3rvtlur6gfP9i+7Ui+ir1K3kV0dXguPPjef0i+u41K/0lurRhO7ki+34i+ih1KzOlurSju7+i+7/jfKs1K/slurLhO7si+/xSkUQ0Jjklun6hO38i+7oi+u50qbhk9vihO75jcHsi+ug0Jj2lurGhO7Li+7qi+mwFXAbCEdXAhwGDQEQDS1XUl1ETzBXgfPZgNzZi+ug1K/klurzg9f1jsHGjt6D1KzpncHYhO31i+7bi+mz0KTHktX/gtXSi+7djsmK1KzNlur3hO3+i+7di+id1K3qkMz+hO30i+34i+ih1KzOlurShO7ii+74jce70pLllurShO74i+7Zi+i21K3rlurdhO7xi+71jumV357MlurShO7si+/xgMG60LndlunngNjBi+7Qi+iU1Kzilun+gfb3gfngi+u61K/sluv0guTgi+7+je6I1KzxlurThO7+i+36i+ic0bvflur5js/Yi+7/je+G1Kzuluv0gtD2i+3xjce70oP8lurihO7Li+7qi+mw3q3glurehO/0jeTmi+ij1KzMlurxgOXDjtzyi+i+0Jv8lur6hO7di+/yj/m00LnXlurbhO7fi+73j+2U1K/slur5gdXpi+7Ni+iR1KzAlurxhO74i+7Ni+ir1K3klur3hO7fi+7si+ic05XrncHKhO7bjcvpi+i91KzJluv0j+zIjeXoi+ic0rjpnMr5hO7Si+7ci+iY1Kzpluv5gcLXi+7Ni+iR1KzAlurxhO3+i+7gi+ia1K3rnezfg9Lmi+7/jeet0rbGlurShO7si+/xjdm91Kzzlur6hO7Ti+3xjeC/3q3UlurbhO73i+34jNGy0brDlunng9Lpi+34i+ih1KzOlur5hO/0i+7gi+ic0bX5lurbgtD2i+7djvyG1Kzuk/3MhO7Si+7qi+mwFQFEk/fZj9zfi+3hi+uw1KzgkdP1gcHAjtjCi+i934fLlun1hO7di+/yj+CT0KT9kNHShO7bjs/Li+iZ1Kzklun+hO7bi+7ci+m+36rMkOPzhO7bjuvsgM+o1KzBksnPhO7+i+3yi+it1K/klurbhO7ii+74jNaT1Kz+lurfhO7xi+/+i+ia1Kzilurzj8XVjcHsi+in1KzBlurshO/3jNXJi+ic34TzkdXUhO3xjtrygMi+1KzNk970hO7gi+3/i+io1K3nnezfgufzi+7dgOG+1KzOkvDbhO7djub4i+iV0I/clur+hO30i+7Vi+i51K/vkOPRgfnYi+7qi+u51K3klurohO7bjef1i+mz0Zzck/3YhO7age72i+i91KzMlun/hO7Li+7qi+i+1K3nkdP1gtXTjt7Ji+uz1Kz5lurmhO7di+7dj9uM0pfAlurajsTti+73i+mw1KzklurfhO7qi+7djdWF1KzZluraju/qi+7mi+iV1KzJlurfhO76i+/ygf+h3qzzlur9hO7fi+73i+ih1KzOlurShO7si+/xi+iv1KzIkNfChO7Ki+7/j/2t1Kzrlun+gs/Biu/niumm0bTknP3mhO3ni+74i+ij1KzAlun9hO7xjNTmjNO51K3nkPj0j9zfi+7/jfy91K/plun5hO3+jc/Hiumm1a3ylunnju7Ni+7Fi+ih1KzOlur5hO/0i+7gi+ic0bX5lurbjvn+ge74i+ic0IHKkdP1gcLci+7Ui+ir1K3kV0dXgfPZgNzZi+ug1K/klurzg9f1jsHGjt6D1KzpncHYhO31i+7bi+mz0qLqkMblgtXSi+7djsmK1KzNlur3hO3+i+7di+id1K3qkdPjgPr5i+3hgMGy37zvluregsv8juDoi+ir1K/tkOHuhO/4i+7Ui+ir1K3knc3+hO7qi+7gi+ia1K3nnerrhO7xi+7si+ih1KzOlunnhO/0i+7ui+ic0o3SlurSj8f1gP76i+iZ1KzxlurTg9XPi+7YjtGT1Kz/luv3hO7oi+7djc270aL9lurbju/qi+7mi+i+1K3nlur3hO7fi+7si+ic0oD+kPfdg9HUje/Xi+ug0Zzclun0hO7Ti+73i+iM1Kz/luv3ju/zi+7Yi+mz34Xmnfr8hO7ei+7Ui+i/1KzMlurxhOzXi+zXi+qQ1K7ClunngeXEi+77i+it1KzYlurLhO7Vi+7bi+mz34fZkMblhO3njdvai+il1K/ilurshO7xjvfsi+iV1K/klur3hO3/i+7Ni+ir1K3kk/zQj8fti+7Ui+uw1K3nkuDZhO3/gMfzi+iV1K/kluv0g9DUgc/Pi+iV1Kzrlun+gPTNjub4i+iK1KzIncLEhO7Si+3xi+i21Kziluv3j8f1gP76i+iZ1KzxlurTgsvji+7Yje6I1Kz/kPDrj9jai+3hjuWz1KzClurmhO7di+7/i+mz1Kz1lurbgffqi+7djdax1KzIk/7BhO79jvnKi+iV1Kz/luv3RUNXjvPfgNqY1K/0lun3hO7zjNfzjseH0ZrXlur6j8XYi+3zi+ia1K3nnfTMgtXSi+7djsmK1KzNlur3hO3+i+7di+id1K3qkMX9hO3+i+3xi+ic1K/0k9rPhO30i+7si+ia1KzrlurbgtPCi+7mi+m/1KzBlurshO/3jvbdjseH1KzJksL6hO3xi+74i+iV1K/kluv0gsHDjvj8i+u205bUnP3mhO/0jcvUjeG11KzMkMvBgeb1i+7/gO231KztlurghO35i+7sj/ee3rv1lurehO/0jefWjNOI1KzIlun9hO7zi+7ZgMi+0qbzkOHuhO3nj/bJjuac1KzxlurLhO7si+/xi+iv1KzIkNfChO7gi+7cjvWe0KTPlurShO7si+7/i+mz0oPulun+gMDxjfTBi+ug0pfllurnhO7si+79i+u51KzOluv0j+jfjef1i+i+1Kz/lun/gdfui+35i+iM1Kz/luv3j8XFi+3hi+mz1KzPlurmhO7Li+7Ujce61K/tlurbhO7+i+/xj96o1K/0kNfghO76i+7gi+ia1KzJkO3ChO7qi+7mi+iV1KzJlurfhO76i+/yjce61K/skt3vhO7ki+34i+it1K/nlurbgeX1gM7gi+iV1Kz/luv3hO7oi+7dj96o0pHzlur4hO75i+/yi+ih1KzIk/PqhO7bgMXBgci+1KzBlur3hO3/i+/yjuGi3rjRlurbjuLAi+7Ui+ir1K3kV0dXgfPZgNzZi+ug1K/klurzg9f1jsHGjt6D1KzpncHYhO31i+7bi+mz0KDjkMblgtXSi+7djsmK1KzNlur3hO3+i+7di+id1K3qncrdgODLi+7qi+u51Kz1lurdhO7SjcLrjfWa1K/0ksnPj8X4i+7qi+u51K3rlurdhO7xi+71jumV357MlurShO7si+/xjNSu1KzFlurqhO33i+7di+mz0aX2luriju73i+7hi+it1Kz1lurdhO3ngMXDi+i51KzNnc3+hO7Ti+3xi+u71KzulurqhO7di+7+i+mz1KzklurfhO7qi+7djeOp1KzJkOv4hO7ei+7Zi+u41KzYlurshO/3ge/1i+iZ1K3nncHFhO7ei+3xgM+51K/vlun5hO7fi+73jeOY0qf9lur5gNnvi+78i+ia1K3nlunxhO3+jt/ki+iv1KzIlun3hO7bi+7/gPm81K/1lurShO7xi+7+i+iM1Kz/luv3hO7oi+3/i+id0Ln+lur9hO7Si+7ci+iY1Kzpluv0hO7mi+7djvGt1KzIkdDggNrxi+7Mi+iV1Kz/luv3gPbPgM7bi+ic0o3Sluv0j8n+i+7oi+u50YT5kdfvhO3ngOjZjeG01KzBkdbphO3+i+7gi+ia1K3klurohO35i+7/j+S30oD2kNHShO7ei+7bi+iR1KzAlurbhO/0jvPzi+uw0oP5ndzAgPXxi+7Zgf+53qztncr5guTgi+7Ui+ir1K3kV0dXgfPZgNzZi+ug1K/klurzg9f1jsHGjt6D1KzpncHYhO31i+7bi+mz05T/kM7GgtXSi+7djsmK1KzNlur3hO3+i+7di+id1K3qk/7BhO79i+34i+ih1KzOlurSg9fjj/r/i+ug36TJlur6hO7ii+7si+i21K3rlurdhO7xi+71gfSr1Kztlurfg9LKjf7Oju2t1KzBlurshO/3jNbCi+u+1Kz5lun3hO7bi+3hjsSR1Kzxluv0j9nGi+35i+iY1Kzilun3hO7bi+3hgMqu1Kziluv0g9Tgj9r3i+iN1K/0k9DkhO38i+74i+iZ1Kz/lun+hO/3i+7ui+ic0q7rlur4hO7aj/Tdj8K51KzHlurLhO7ui+3gi+i+1K3nkt7xgNbhi+33jceE0pfLluragM3PjcHsi+iZ1KzklurfhO7qi+7Yjv2d1Kzulun8hO35i+7Vi+i21KzYlurshO/3i+7si+iS1Kzxluv0hO7oi+7dj/Kc1KzqnezfgufzgOjZgNOZ1KzNkPvkhO76i+7bi+mz0J/xk+XXhO7ii+7djeGx1KzNlurfhO3/i+7Ni+ir1K3knezfgufzi+7Li+ic0K/fk8/phO7ai+//jNK40brDlurShO74i+7si+ih1KzOluv4hO3njvrDi+i61K/tk/3MhO7ejNLMi+i01Kz1lurdhO/3i+7ui+u+1KzqlurmhO7bjvfsi+ic0pLllurbgfrBi+77jv+L1KzBlurshO/3SkNRjvWe357MlunnhO33i+71jNGy0YPTk9zEhO76gMXei+uy1KzOluv0gsvcj8jXjdOV1KzIk8vNhO7ei+7xi+u51KzIlurahO/5jc/Hi+ic34fZkPn5hO3ngMfegMG61Kz/lun+guXui+/+i+iV1Kz/luv3j8XFi+7bgMOC1KzInP3mhO7ej8T4i+iW1Kztluv0hO7ci+7dgcm00LjMlurSj8bEi+7qi+i51K3nlurchO3mi+7Zj8CI3rv1lurSg9Pvi+71i+i51a3yl+vhhO73i+7Zi+it1KzJku/Ugev6gMLri+iZ1Kz7lun5hO38i+3hgMGf34XulurihO7Ti+73i+iM1Kz/luv3hO7oi+7djuC/367blurahO/0jcDNjNOI1KzIkMvBjvLXi+7Ujc2V1KzrlurfgcLTjfbbi+iZ1KzMlun/hO7Li+7qi+mw05Xmk/3MhO7Si+/ygMON0r/qlunngsH9i+34i+it1K/nlurej+jfjef1i+ic0pXqk/fuhO3njdH/jfKs1KzxlurehO7ij9npi+ij1K/tkvLjhO33i+/yi+ih1KzIk/PqhO7bjdLCi+iV1Kz/luv3gs/Bi+7di+it1K/nlurShO7ai+7Zi+i91K3nnezfgufzi+7di+it1K/nlurbju7NjuXti+ug0bHulureg9f1jdXVi+id0qjDlun5hO7Ti+78i+iS1KzzlurxhO/3SkNRjvWe357MlunnhO33i+71jNGy0YPTk9zEhO76gMXei+uy1KzOluv0j8/4jdXUi+ic0Y3elurehO73i+34i+ic1KzJluv5gObcjNX4i+ic347pkOrBhO7Li+7UgM+53q38lurihO7qi+73i+m/1KzOlurxhO7zjuHRj8CE0pLllurShO7si+/xgMia3rDEkvHxhO7fgMXfjvG81KzBluragdX1gNnAi+iV1KzrlurvhO/0jeTmjsCt1K/ik8z+ju/Vi+/ygfOS1K/qlurqg9X+juz2i+iM1KzBkvTQhO3/i+7si+i+1K/tluv3hO7oi+7djt2s0oL5lurahO/0jNTmjNO51KzBlun3g9XPgfnggf+Q05LklurShO33jdPEjeOp1KzMk8bTgvbdi+7Yi+iY1K/slurLhO7si+/xi+it1KzGlurihO/0gMn4i+i61Kz/lur7hO3+i+7gi+ia1KzJkv3HhO35i+7Ui+uw1Kzklun/hO7Li+7qi+mw0qjOnOjdhO3ngMn4i+u61KzglurdhO7ui+7pi+mz1K3qkdD/hO7aj/DWi+u71KzMlur6hO7Ti+73i+i21Kz1lurdhO/4i+3hjtiI1K/nlurThO7/i+78i+ih1KzOluv3gezwjc/Ci+ia1KzIndzojvTXjuvsi+i+1K3nlurmhO7bjvfsi+ic0pLllurbgfrBi+77jv+L1KzBlurshO/3SkNRjvWe357MlunnhO33i+71jNGy0YPTk9zEhO76gMXei+uy1KzOluv0gt/xjub4jdOV1KzIk8vNhO7ei+7xi+u51KzIlurahO/5i+7Ni+iS34vtlurZgfbagObBi+iK1KzIkdTUjs/Ji+/+i+iV1Kz/luv3gc/MjuTTi+i+1KzMlur6hO7Ti+3xi+m+34zqlurkhO7FjNLmi+ia1KztlurfhO3+i+/+i+ia0a37lur9hO3+jsrOgM+B1KzJluv0hO7mi+7djvGt1KzIk/f1gsvSi+7dgNq10LnFlurShO7si+/xi+iv1KzIk87Ij8nGi+7Yjvyj1K/plun5hO7Ti+7+i+it0o3SnPbXhO75i+/yi+iw1KzMlurqhO7bjNXJj/2t1KzNluragM3Pi+74i+iZ1Kzklun/hO7Li+7qi+mw05Xmk/3MhO7Si+/yjsyP34vVluraj8bFi+3yi+ic0Ln+lurghO7dgM7bgMq905XmkdbmhO7Si+7qi+mw0onBlur4hO7fjuPijuGU1KzIkOL4hO7Oi+7ai+mz0aHnlurUgObci+7bjseH0qLwlun/hO7bj83JgMO/1K/0kdHPhO7ejNTIi+ip1Kz8nezfgufzi+7Ui+u21K/tlurmhO7di+/xi+iv1K/qlurVhO7ki+7Ui+mz1Kz1lurbgffqi+7djuGi0qf5kuXyhO7ajcvUi+i/1KzpkdP/hO75i+35i+iM1Kz/luv3RUNXjvPfgNqY1K/0lun3hO7zjNfzjseH0ZrXlur6j8XYi+3zi+ia1K3nkNrEgNH/jdXUi+ic0Y3elurehO73i+34i+ic1KzJluv5gfb3gfngi+ia05LHnMvJhO7bgMv0jeGb1K/0kdTUhO7ti+34jeOp1K3rlurShO7si+/xjNK40brDlurbgt/6i+7mi+iY0qfMkOHuhO75i+/yjvyC0pTSkNX5hO7ejcvUi+i/1KzMkNzbhO7ei+7Zi+u51Kz1lurdhO3ni+/yi+iw1KzMlurqhO7ajuvsgM+o1KzBlurahO7fi+78j8uI05LHlurdhO7ii+7Vj/aX1KzFlurThO7xi+7Ni+ir1K3klurohO7bj83JjNaT1Kzqlur3hO3+i+74i+u71K3nkPfFgv7Gi+7Zj8C/1KzZkdP/hO7ni+3hj9+o1Kz3lun8hO35i+34i+mw1Kz5lurVhO7ii+/yjuGi0bP6lur5gujPi+34i+iM1KzBlurbgfPqgfngi+mz36rMkOPzhO3njsrOi+il1KzYluruhO3+i+7gi+ia1K/0kNX5gvTri+7ki+iZ1Kzxlur5hO7Ui+7Ui+ir1K3kkvLOhO3+ge/njNGf1KzIk/Laj+bHi+3xjsyP1Kzxlun1hO7mi+7bi+mw1Kz7lun5hO3ngMfCi+ip1K/tlur+hO7ci+71i+i51Kzqluv0hO7mi+7djvGt1KzIkNX5guL/j/vsi+ic35zslur+hO7gi+3hjtiI1K/nlurLhO7si+/xSkUQ0bHKndjfhO3ni+3xi+i005Xmk8XAgdjEi+78gMOf1K/mlurdhO/0jt/Hj/qE0pfBlurbgc/Ni+7Yi+iw1K/tlurbhO7ai+//jNKn0JjilurKhO7hi+7bjNSu1K/sk/DKhO79i+34j/CI0a7Vluv4hO7Si+7qi+mw0Zzclun0hO38i+3/i+it0bPGlurbg9fYi+7UjNG40aTtluregMT+i+7SjfKs1K/tlun9hO3/i+/yjveS1Kz7lurbhO33i+7di+ug0Lv3lurxhO/0jefWi+ic1K/ilun/gfnMi+3hjuai0InclurshO3+i+/xi+iv1KzIkvLPgezGi+7ci+mz0onvkOfjhO7bjvbxjNKR1Kzdlurcg9HUje/Xi+i+05Xslur5hO3/i+7Ni+ir1K3kkdP1gfnMi+7Ui+mz0rzOkPDHhO7di+7djtGb0pfAkNzbhO7ejcLXj+Ke1K/0k+/qhO7ti+34i+ih1KzOlun3gsvvi+73jvGt1KzBlurshO/3jerbgeqa1K/0kvvzj8jWi+7ki+iU1K/klun8hO7/i+71i+ia1Kz9lurvhO/0i+//jNGy05fclurShO33jef1i+i51KzFlurThO76i+3/i+u505fcluv4hO3njuPyi+iW1Kz1lurdhO/3i+7ui+u+1KzqlurmhO7bjvfsi+ic0pLllurbgvPqjeDDi+iZ1KzMlun/hO7Li+7qi+mwFQFEk/fZj9zfi+3hi+uw1KzgkdP1gcHAjtjCi+i934fLlun1hO7di+/ygcSo0pfBlurbgc/Ni+7Yi+iw1K/tlurbhO7ai+//jcux0LjqlunngdXDi+74i+ir0qjXk+/qguXui+/+i+iV1Kz/luv3g9XPi+7djf+u1KzVlunnj+jfjef1i+ic1Kz1lurdhO7bi+37i+i01KzNkP3phO7Gi+/yjNOI1KzIkvzuhO7Ki+3hgO6Y0qXglurbgPjui+7Mi+ic1K/ulurzhO7ejuvsi+iq1K/tluv3hO7oi+7djeyD0an5lurahO/0gOXLgMih1K/ikvLnhO7ii+7djcmG1KzBlurag9Lgj+bai+iZ1K/kkdDWhO79i+7/i+it1Kzik+L4j+zIi+7Yi+iY1K/slurLhO7si+/xi+it1KzGlurihO/0jc3wj/y+1Kzqk9HDhO7ki+7qi+i81K/tlurdhO/0jNTljNOI1KzIkP76js75i+3hgO6Y0qXglurbj93ZjNTIi+ic1K/ulurzhO7egOz/gNuS1KzFlurThO7ii+7Ni+i21KzYlurshO/3i+//i+ih1K/qluragMj0i+7dgMOA3ozqlurShO7ai+7Zi+i21K3rlurdgNjvi+3hjdWn1KzpktzBgNDni+7/i+mz1Kz1lurbgffqi+3hjce61K/sluv0geb4gOzOi+ug3rjRk+f0hO7Ui+7mi+ip1KzYlurshO/3SjJfSgteWEICMQ4QF01PE00ySlMQ34zmk93HgvH+i+7djeiG1Kztlun8gdjEi+78gMOf1K/mlurdhO/0KYrt44qzmcvGzYj0yIz15Ir24Iypqc7k/4j0yYbw5Yn2xoqyus7n0oj0/oz16ojo0I+7vM7n+Y7u14z344r65YqznMvW4oj0woz05Yzz6YySg87n+Y/M1oz35Izx44y7us7n3o3g04z04Izx44qytc7n6Ij0yYnF/4b25Yqwvc7n2oj15oz06ozywoqzqM7n24Pc8ovLyYzyxoyuqMjpxYj0zIz0wozyy4qzkc7n8Yj02Yz08Yzz6oqzqM7n1Yj08Iz16Yr24Iypqc7k/4j0yIvI+4r584qwpcnbyoj044z01ozy8YqytcTj+I3wyYz0xorc1oGDls7k54j164rwwIrgyYqyus7n/oj37oz15IrXz4y6sM7n34/P3Yz15Yzyw46Hqc7k/oj0x4z0+Yzyz4qytsrwx4j364nj0Yzyx4yWkM7n+Ij06IrR4Yzx54qwvc7ny4j0/oz16ofZ2IqznM7n0oj35Yf8x4zy7ICTo87k54j0/oz344zyxoqzkM7n2oj0zYz054zz6YyWkMju8oj0zYvP0ozyw4+Fhs7n+o7E7Yz054b25Y+3mc7nzYj15Yz09Yzx5Iqzu2yD6+CW5sGT2Pib28PRtb+F9eqT0eed6PiQ6c7RtoKF9MGW5uCTxcmW8cHRtoaD0eKW5ueW6uSX1dbRtqmA49KW5siW6faQ6OsQGw8kV1FXj871jtnBjfe51KzIkOrBhO7+i+36jt6D1KzpncHYhO31i+7bi+mzdcj4/oj0yYnV0Izyx4qyu8Xh34794Yz0xof74IyjhM7n3o3YxIju3IzywoCpscne2I7//Iz15Yzyz4qzrs7m94P974rk24zy5Iyips7n5Ij014rF6obl6Iycgcne04j02Iz0w4nE2YqzuMvb6Yj37Yz16Yrj+YqzvM7n34j09oz35Izy2IGUvMj25Ij06oz36ozy/4qznc7n8Yj15Yz09Yzyxo+XgsrN2oj08oz0x4nfyI6wjs7n0oj0yIz0wozy54qytsjW44j0xIz094n7+I+sq87k547y3Yz08Yzy94qwts7n24/O8onS8Izyz4qzrs7m947g6IbU5Izyx4qytsXu/Y7k1Iz0xozywoqzs8jZ8ILV74vP44bT7Yqzmcjh04zl4Yz0z4zy8Yqytc7n6Ij09Iz0x4nD/4y6sc7n0oj0yIz0wozy542JosrT8Yj02Iz0z4ro9oqzrs/m4Yn184ns6or704qzn8vv/oLV4Yz3+oro0oycrc7n7Ij37I31/I3z/IqzpM7n3Yj0wIz16S2W9uLRtoOA2uWT8MqW6cCWxuDXmbeF9PyW5tGW6faQ6Ovav6WD5NiW5sGS6uGQ6vvUgaWF9P6W5vWW6cSQ6OjUoIiDzdOW5f2Q8/GQ6fDXgIiD0cCW5uOc5dqQ6c7RtrSF9elXS006SlVRgMiy0ZvUkPX+hO7bje7Hi+i51K/vk9zEhO76gMXei+uy1KzOluv0KIrr44zyxo+Sj87n2oj164rV3Izx+o+Kns7k9Ij37IjR1ovJzI+ykM7n3Yj15ojuxonb8Yqzj87n24zu04b12or584qyus7n0oj0/oz16or79YydicT714j0yYrV3Izyz4qwtcrv3I318Yz08Izy84qzrc7m9I/P3Yz3+ofPwoqznMjj0Ij364z344r584qzu87n94j37Yz01ozy8Yqytc7n6Ij0yYr/84zyx4qytsnd4I/P7Iz0z4zx6o+zvMvi7oj0wIz36onv6Iy6qs7n24387oz3+obl44qzuMTrwIj0zIz0wozx4oqzic7n7Ij15YvN6Inl0YqzkM7m9IzB14b2wIzyxo6QjcXM+Ij39Yz15Izy1oqztcjC0o/N74rRw4zz5YqzkMve/Yj02Yz084zx446roc7n+Yj15ons6ozz7YyWkM7n+Ij0zYn904zx4o2Pq8vD2Ij39Yjh94zy14qzic7n7Ij15Yn84Yzx+oCkvM7n+o7//Iz0x4rXwY+ykM7n24j35Yz0xozz6o6QjcXM+Ij0yYjs/ozyyIqzpsjY+Y/O/4z0+Yzy8Yqwu87nxYj15iCQ9uSQ6cfUuYWP9dmQ7fSW6cCQ6dLRtpGB8cqT8tqW6cSQ6cPRtaeF9NWW5vaW6O1RREtzdQ9cV4PU54nD2ort44qzmcjnwYj07Iz34YnE2YqzuMXM2Ij354z0wIzz6Shw0rPtlurbgc/Ni+7ci+m+05fqlurRhO7bgMnlj+uL1K/0kPv5gfb3i+7YjuWz1KzAlun+hO7mi+7bi+m/1KzBlurshO/3juvsjuq31KzOncDjgP/zi+/yjdSh05ftnevwhO7dgMnAjcat363jluv0hO7oi+7djNGT0bvflurbgtfYi+7YjdOV1K/qlun+hO/3i+7ui+ic0rTOkv/dhO7gi+7ci+mz34nhnPDkhO7fjfr8gci+1KzdlurcguXui+3hj/CI0aLIlurihO7Li+7qi+mw1Kz5lurVhO7ii+/yi+ib1KzHlun8hO7bjdfei+iZ1K/kk/fZjvDGi+3hj9Sc1KzrlurehO76i+78i+mz0rzOkPDHhO7+i+36i+id0aPSlurKhO7ci+7gi+u/1KzqlurfhO7xi+7bjumv1K/plun5hO75i+7Si+iV1Kz/luv3gNrlgMTli+iS1Kz3lurShO7fi+78gNaF1Kzilurbju/hjNfej9y+3qzolunnj8n+i+7oi+u51Kz1lurdhO/3i+7ui+u+1KzqNCmQ+eSW6cSQ6cHRto6F9M2W5+6T9O+Q6uvXvZSA6/eW5sGcw/eQ6e3WiIyP1deW5sGR1fOQ6uPUoZSF9MyW5vaW6O1RFUUQVUEJGg8iAg4eSlUISigQDQ8nkPX+hO7bjdPCi+iN1KzqnMrhhO3njejJi+ir1KzIlurahO/0gN3fjNKJ1K/0k+/qhO7ti+7qi+i81Kz5lurdhO74i+7Ui+ir1K3kluv5gMj0i+7/i+u21K/vlurfhO7ki+3/i+iC1K3rlurdhO7xi+71jumv1Kzilur5gtPCi+78i+iY1K/tlurdhO/0gc/Pi+uy1Kz1lurdhO33jvnei+u51Kz1lurdhO33i+7Ui+i/1KzMlur6hO7fi+35i+mz3rD/lur+hO7egfbjj/y+1K/0nd3whO79i+7Ni+ir1K3klunAhO3Ri+zAi+id1K3nkvfVhO3/i+7djty31KzzlurdhO/0jNXoj92C1KzMlurmhO7di+7Li+ic36b9ksD+hO7Ui+7Ui+ir1K3klurohO7bi+3Gi+uW1K7Vlur5gujPi+7si+u71K3nnejIguXui+7djfy93ozqlurShO7ai+7Zi+i90oPfnOz6hO7bjfr8gci+1KzGlurdgufRjvnei+il1KzAlur6hO7Vi+7mi+i21K3kk+HEhO79i+7si+uw1KzIlunng9f1i+7Xi+mz05fcluregdfUi+7qi+i51K3nk/fqjvbli+3hjdKE1KzWlurshO7+i+7qi+u51K3klurohO35i+7Ti+ij1KzBnOr+gd/ii+7djdOn0qTUlun5hO7agffBi+ig1KzYlurshO/3SkNRKksIFW+D6+CW5sGQ1N6Q6dbRtqGP1P+W5f2Q79WQ6fDRtoOF9MSW5+6d4OeW+drRtb+D0dqW5syW6fCWx9fahoyF9NOW5sGQx9GW1/XRtoqF9PKW5+2Q7tiQ6ujRtrKP9f+SzMCW6cSa6MrVgoyF9+mR2vOTzcKQ6uvUmo+F9NWW5eWW6O6W+cHXrJ+F9MCW5sCW6OOV4vzRtr+D8tGW5viW6fCQ6OTRtoWA7cuW5eWW6dGQ6fDRt6+A6ceR3dWW6cSV6sPUh7qF9MSW5sWW6eCQ6c/Rta+F9eqR2M6S/MeQ6cbVgr2A6/eW5siT2dWQ6dfRtaeF9NWW5vaW6O2Wx9fVmruF9MSW5+6Q7tiQ6ujRtaaD/OaW5sSW6OOU3evRtaKF9+KW5vSW6uSQ6eLRt6yCz9GW5sST0M6Q6fDRtqaF9eaW5f2T2dWQ6ujRtaaF9PiW5seW6ciQ6fDRt6+P9f+R38KW6ciV4eLUo5OF9PKW5vyW6ceb78PWir6F9MST5cWW6ciQ6cbRtq+F9+GW5tGW6fSQ6vrRt6+B8cqdz++W6ciVxcvRtayF9+CW5vyW6ceQ6cnRtryF9OeW5+6R186U/MHRtb+D/OGW5eWW6dGQ6fDRt69EWUk6RVVXJ4rt44qzmcjaxIj02Iz05IbS/Iqwpcjhz4j0/oz0xozyx4qytsXh34/Kxoz05Izy6oqwvMjGwYLoxYz004zywY6QjcXM+Ij064bW84zy3oqzpM7n3Yj0wIz08Yzz6oyWkMne/Y7RzIz0yIzywI+yqs7n1oj0+Iby+YbS5YqytsXn64j044z094zyzIqwtc7k/4j0yYnizYnq6oqytsXM2Ij39Iz0yIzyzIqwtc7k/4j0yYnoyYvI3ouyo8/m4Y/P7Ing7Yzyx4qzs87n0Yj35Yz09Yzyxoqyu87n0Yj35Yz34ozz5YqzvM7k/Izh+Iz01ozx5Iqzic7n7Ij15Yra1oje/oqzmMjr7YzB84z0z4zz6YyRh87n3o7y3Yz0/4zyzoGYms7nyo/N7Yz0+ozx44qzpM7n3Yj15Yn574rExoqzoMrEz4Pf6oz0xozx4Iqzsc7n3477+IrS44jp7IqzncvwzI3G8oz05Izz6SbXqaaF9MWR3eST/eqU5u7Rtb+CzeuS8sWR0OSQ6fvRtpOF9PKW5+2TyNOWzdTUtYeF9P6W5eeW6uWQ6OjVlZeD2/SW5vqW6v2W5//Rto6F9M2W5uCW6c+Q6fzRtqmF9elXS000Kk1JSihw0rPtlurbgtPEi+7Mi+i+3ozylunngujPi+7qi+ic1KzJluv0gfPZgfDAi+ic0qrcluriju7wi+3/i+iV1Kz/luv3gcjtjcLji+ug34vtlurThO7xi+34i+i01KzHlurehO3Ki+3Xi+qt1K7VlunFhO3nge/wi+il1K3nk9vihO7Qi+7ii+iC1K3qkdbghO3ngO/wi+i61KzAlurxhO3+i+74jeG01Kztlun8hO7fi+73jNOI1K3rlurdhO7xi+71gMCn05PHlurVhO7ki+7/jse51K/slurLhO7si+/xjcaM0IDwlurahO/0jvPfgfaB1K/0kO7djuzdjejJi+ir1Kz1lurdhO7Si+7ci+iw1K/slurLhO7ui+3gi+mw1K3qkdD/hO/0gNDEi+iR1KzAlurxhO7Li+7qi+m/1KzIkdP1j8f1i+7UjeSz0qXglurShO7si+/xgemm05XLkt75ju77i+7djeyD0bHvlurahO/0jdPCi+in1KzBlurahO7fi+78gMOS0oP5lurghO7di+7ki+iU0pzslur4hO7Li+7qi+mw1Kz7lurbg9f1gMfzi+i+1Kzklun+hO7+i+7ai+i01KztlurShO/0jf7bjfKA1KzIkMX8gtD2juvsi+id0onBlur4hO76jcv6i+u91K/slurLhO7si+/xShQeFU8KGgQRNRdHSlUISigQDQ+D8NyR2vySxfmQ6cHRtrqF9M2W5+6cyNOQ6dfRtaGF9P+W5seW6deQ6cfaiLmCz+CW5sCQ5dyUxf3RtraF9PGW5+OR0+WV/8zWj4CF9MCd2PuR0uSQ6f7RtpOF9PKW5+KW6v2VwPDUjbuF9MCW5viW6cmQ6ebRto2F9P6W5uuW6O2b6OrRtqWF9+CT/u2c/vyQ6vvahZqF9O2W5s+W6f6Q6c7Rt6yA/9qW5ued1tOQ6dbRtoOD+OGQ7+mW6cCa8NvRtr+F9NWW5vaW6O1RREtwFRdEkO7Cg9Lmj8Lli+ia1KzxlurThO/0gOf7jfiB1KzIlurfhO7xjdD2gcm605D6k87YhO7ai+//jvKu0brDlurdgfb3jefIi+m/1K/0kPDPgsHvi+7ki+mz0Jjklun6hO7Wi+7si+u70ojblur4hO7fi+7gi+ia1K/0lurshO3+gc/1j/yY1KzNlurihO7Ti+78i+iS1KzzlurxhO/3jNTmj9y21KzZlur5gd/ijef1i+ug3qztlunmhO7Si+78i+u+1KzYlurshO/3SkNRJ0sIFcjjwo/I9IjY/ozywIqzoM7n04j15orRz4vJ44qzncTm9I/Kxoz204jn24qzoMXYyYj02Iz204nnx4+7os7n8Yj0yYr85Yzyw4qzmM7m9Izh3Iboyozyxoy0ssjIzIj39YrW2Izyw4y1jc7n4oj0wYvN6IrJzoGYms7k9Yj09Iz0wIzz6oqzqs7k+Yj0x4z0+Yzyz4qytsrEz4Pf6onJ54zx5IqzmcjC0o747Yz0x4nF4Iqzv87ny4j0/oz16k1fSihwFRdEkO7Cg9Lmj8Lli+ia1KzxlurThO/0ge/Ci+iZ05XmkNHThO7Vi+7ii+m+35L3k9j0hO7dgNDEi+i21K3rlunngPDYi+78gMOC1Kztlurej8bEi+7qjcmG1K/0kdbphO7Wi+7Vi+i91KzGlurghO7xi+/xjvWe3rLVlurbgujPjeDQi+ug0oP8k/fqg9HKi+7Yi+ir1K/tlurmhO7di+7/i+mz05LHnMvJhO7bjfPsjeaC1KzNlurfhO3/i+7Ni+ir1K3kVxZZRQIaBhsbPAxKQ29ETzBXgv7djfTBi+ic0qLrkNTphO3njNfzjdOU0I/clur+hO30i+7Vi+i51K/vluv0gcPUi+7djNGy0aTtlunngd7Pi+3yi+u51KzOkMX8gsHvi+7ki+iM1Kz/luv3RUNXjd/8i+in1KzMkt/xgfLqi+3hjce61K/tkMzKguTXi+7/i+mz0YHHlurbgsvSi+7+i+iY34TXlurehO7Ri+7Zi+i+1K/tk/L3gfPqi+7Ui+ir1K3kV0dXg9LmgMXMi+ic1K7MlunPhOzVi+3hjvyG1Kzulun+hO7mi+7bi+i+1K3nlurohO7bi+7Ni+iM3qztlurbgvPqjeDDi+iZ1KzMlun/hO7Li+7qi+mwFQFEk/3FhO7ii+73juq30o3Xlurej8jTi+3/i+u50YT5kdfvhO3njNfzi+iW05D6lun+hO7di+/yjtyz1K/qlur5gsv8i+38i+u41KzYlurshO/3SkNRgNaF1KzFlurqhO38i+/yjde+1Kztlun8gPTBi+7ki+u21Kz/lurxgfnMi+3hgeiK1KzQlurbhO75jsLQgM6R1KzIk/L3gfPqi+7Ui+ir1K3kV0dXj9XegNDii+iY05fclurNhO7bjuvsgMWv1K/0ncP1j/78i+7Yi+ir1K/tlurdhO/0jdjSi+u41KzqneLahO76i+7Zi+u41KzYlurshO/3SjJfSgdHWmkDEBtXXRRXWU1JSo+nh87n24zs8Yz3+ozy/Yqwvs7n3o3C1oz054fZxYqwt87n3Yj15l6W6cGX0tPRtoKF9eeT1tWT/sKQ6cfbt7KF9P6W5+KW6eOa6eLRtoOD1/yQ3uqQ8ceQ6c7RtrSF9emd2NiW6cyQ6c/RtqmF9+CT/u2c/vyQ6fTRtoOF9+mW5sGW6eOa6eLRtb+D/OGW5eSW6tCQ6s3RtLqF9MGW5sGW6ciQ6OjWj66D/NmW5sGT6+qWyNjRtoqAxNGW5e6W6cmQ6OjUmaaF9+GW5sCQ4/qQ6eTRtoeF9OeW5eac8+mQ6ujRtaaA49KW5uOS3f+V9vXRtqGO/MSW5uCW6cWQ6uPRtpOF9PKW5+1XRE1BSlMQ0bjWlurbgPbji+3hi+in1K/vluregdjEi+78gMOf1K/mlurdhO/0Wozyxo2Ijc7n2oj164ff2IzywI6Hs87k9Yj07Iz15Yzyz4CzvM7n+Yj03Iz01InC0oqzic7k/4j02Yz08Yzz6o6pj8vwzIL034z024zyw4+rtcTw5oj39Yz044zy+YqwvM7n5oj0z4z0x4zz6YCzl8j964j37Yz0z4zyx4qznc7n+o3p54jqxYfEx4qzkM7n7Ij15Yb17ozyw4qytsj2/Yj36Iz0wozy7I2Ijc7n3Yj0yYn9+Yn2yo+do87nzIj0yIz16Yzy+4qzmcvzxYj0yYb044zx+o+ut87k94787Yz34ozy1oqzrs7m90lZRVxXUk2V/dnRtoOB7P2W5f2W6fqQ6uDRtoaAwtqW5uCdwsKQ6unRtoWF9epGhO7bjNXJi+id1K3qk87IhO7ii+7mi+ic0an5kNHThO/4i+7/gei51KzIktXwjujoj/TXi+iV1Kz/luv3gtD2i+7/gNO/1K/tk/3Mgv/ki+7Yi+mz0oP5nPHuhO7egObci+i234TXlur5j9TXi+7/i+iR1KzAlurxhO7Li+7qi+mw0JPPkODsgevqi+7Ti+ij1KzBnOrNhO3mi+7Tgeih1KzJkt3vhO74i+7Ni+ip1K/1luv3gcrIi+7ki+in1K/0ndDIhO3mi+7ri+iY1KzilurmhO7di+7/i+mz1Kz1lurbgfrFi+7dgf+53qztk9jghO7Si+7qi+mwFQFEQUlPRYng2Izyxo6roc7k54j08oz34Yzyw4+Fhs7n+oPfyoz36IzywIqythmF9MWR3dWW6cCQ6OXWjLiBwO+W5tCQ5PmQ6OTRtoqP9OCW5uOd39yQ6cTRtpOF9PKW5+2R0O+W0s/WirGF9MiW5vCT4eSayO/RtamD6+CW5uOW6O6X1fzXjpmF9+mW5u2W6cWQ6fbRtb+D/8KW5v6S3vWQ6fjRtpOF9PKW5+2c9c2W6PvRtoqF9+mT+++Q4PKQ6cLXqaaF9/mR2vOW6uSQ6frRtoWF9emW5vKW6uOQ6eXRtr6F9MWT8t+W6cSQ6cHRto6F9M2T+++cw/eQ6cfUvbiOxuyW5siW6faQ6OsQGw9TV1FXgfrFi+7dj/Ck1K/0lurghO38i+7Yjt6D1KzpncHYhO31i+7bi+mzAs7n24/P3Yz0x4zz5IyWvsjq44j0yYnGyozyw42LoM7k/oL1+Iz0/Yzz5Yqzu8vL047sz4z0z4zy8Yqytcr0xY7X5Iz05IrX4YqwuM7n1oj0+Iz0wIzy5YqznMvB7Y7Y94fT44zx+oqzrM7n74j15onp6Ir79Yqzmcne9YL11obj+4zyz4G1ncju84j0yYrE7YrT3I+7t87k54/I+4z344zy+4qzn87m94j0+oz0xor79YCyqM7n+Yj15oz09YzyxoyMu87n243g14rM3Izx+o+Djc7k9Ij02Yz08Yzz6kseFRtET0mT8t+W6cGU8f/Rtb+F9P6W5eaW6cSV39jRtqKO38aW5e+W6ceQ6OgE1KzIkdHPhO7ai+//gfSQ0q30lunnj8n+i+34j8a20rbUlurbgd7Pi+3yjv+L1K3rlurSju7+i+7/jc271K/plun/hO7Li+7qi+mw05XwncLEhO3nj+vPi+i91Kz1lurdj+jfjNLgi+i+0rv6lurGhO7Si+7xi+u40pHRlurKhO7Si+7qi+i+1K3nksTxgvTHi+3hjtiI1K/nlurfhO7xi+7bgO6Y0qXglur5gfHai+3/i+iM1Kz/luv3gsH9i+34jNOI0bjWlunngd7Pi+3yi+u51Kz1lurdhO75i+/yi+ih1KzIk/7FhO7bgejigei51KzOkOrQgtXCge74i+ug0oPulun/hO7Li+7qi+mwFQFEQklPRYng2Izyxo6roc7k54j08oz34Yzyw4+Fhs7n+oPfyoz36IzywIqythqF9MWR3dWW6cCQ6OXWj62Cz9GW5sGT8e2a/vrRtoOOxsGW5+KW6eOa6eLRtb+AxNGW5e6W6dGQ6fDRt6+A9u6Qx96W6v2a8+/RtayF9+CT/u2c/vyQ6uHRtaeF9eqc/OmW6u6Q6fbRta+F9MWW5f2Q+u+W8tXRtrSF9+CT/u2c/vyQ6cfUoZSF9OeW5+6W6fyQ6cfUop2F9MCW5sCR1s6W6M3RtqGF9OmW5eWW6dGQ6fDRt6+P9dqW5sSR0O+W0s/Rt6yO39uW5seW6u2bwdjRtriF9MGW5uuT6PKU3MvRtoOA7Omc8fyW6v2UytPWiLCF9PyW5smW6eCQ6cnRtriF9O+W5+1XRE1LSlMQ0bjWlurbgPbji+3hi+in1K/vluregdjEi+78gMOf1K/mlurdhO/0UIzyxo2Ijc7n2oj164z04ob0+Yqzn8rT5Y3r+4z00Izyxo+flMr9wYj08oz15Yzy5ICzvM7n247p+Ir62Izyz4qzrs7m943g14rY/4zy44qwvsr924j39Yf25Izy+Yqzrc7m9I7b/Ynp94jp7IqznMrpy47b+Iz3+ojo3IGUoc7n7Ij37IvP0ozy04qzns7m9Ij09Iz0xonm2IqzmMjC0oj06oz054vP0IqzhM7ny4j0/oz16onv4I2Kt8j964j0yYng2Ire/4qzmcrkzI3R+4z05Izz6Yqzqs7n24j02Yz01obl44CzvMXH+Y7+8oz0w4zywoqwvc7ny4j0/oz16k1fSlAQDQ+A4NuW5sGS8fmQ6vvRtriF9+KW5sST396Q6ebanYCF9+uW5seW6O5Ki+ic05fclurahO/5jub4jv2M1Kz/lunKhO3Ri+zsi+qB1K/Wlurbj8n+jsrGi+uz1K3rlur5ju7+i+3hjtiI1K/nlurLhO7si+/xjuOD1KzulurqhO33i+7di+ug0bHmkNX5hO7Li+7UjuWz1KzHkt3vhO7ki+34i+u61K/sluv0guPPjef0i+u41K/0lurRhO7ki+7VjsWT1Kzek9PUhO7si+7gi+ia1KzBnOr+hO75jfTti+u41KzYlurshO/3j9rxi+u91K/vluruhO3+jeT0jtml1Kzqluv0hO7mi+7djvyC1KzIkMz+hO7Li+35i+ug05D6lun/hO7Li+7qi+mwFVBKVwcABAQMKQwHAQZcFRcdV4z0zE1PSojyw4qzmc7k3Yj2y4z2yYzw24qxv87k54355oz0zIzy6oqznc7n6oj0yIz16Ynv9YqzmcTn+4j084z0/4nl0YqzkMne9Y3iwoz0xoby44qzu87nzoj024nE0ozy1oqwvc7ny4j0/oz16ofG34qzus7n04j07Iz34YvL6I+rtcTw5o/Oworz7Yzyw4y3vs7k543A04z024zz6Y2PpM7k547+8oz044zy/4qyts7n6Ij0yYnizYzyxo2Kt8rz347RwIvP44zywo6mn8nc/oj0zIn844zx+oqzk87n5Ij37Iz16ozy+4qzmcv66Ij0yYrr44zy5IqzkM7n+Ij0+Inp4Izyx4qytsne+I31+ofY2IzywI67nsnc/oj064r85Yzyw4Cyhc7nyoj02Yz08Yzz6kseFcj6xUlPRYrp2Izyxoqwn87l2Yj2xoz224zw4Iqwpcvq9Ij0w4z06ozywoqzqM7n2oj15ofD24r264qzmcr0xY7X5Iz05Iby44qznMr9wYzA94z0/4zy1oqzrs7m943p3Yz0xovL4oqytsXU1I7N5Iz0xovLxYqytsT7wYn18431/Izy+4qzmcne/Ij0w4z05Inm3IqzlM7n04j044z344zywIqzus7m9I79w4njxYzyxo6Aicjc04j064vN4ozy5Iqwvc7ny4j0/oz16obz2YqznMne9Y7PwYz0xozz5I+ng87n/Yj37Ins6obl+4qyus7n+Yj15oz09Yzyxoqzic7ny4Lj7Ib044zyxoy2t8ja+oj0zIz0wozx4oqzic7n7Ij15U1ZSobRwEsIFcTE3Yj0yYz3wIzwxIqxls7lxoj274z3+on/6Yqzk87n94j0zYz094zyx4qytsvl8I7V1oz0xor2zYqwvcjp1oj39YrR4Yzy4IqwvM7n3YL07Iz05IrX4YqwuM7k/4j02Yz08Yzz6oqzs87n0Yj35Yz0wIby/YqzscjM54/I9Iz16Yby/Yqzscncz4j15ob0/Yzy7oyIoM7m943j14z0/4zy7ICQn87n24L1/Yz34oby+4qwpcne9Yj0w4vI9Izx44qzl87n5Ij0wIz16Yry9I+Jqc7n4oj0wYz07Izy94Gbhs7n+Y7+8oz05Yr00oqzrs7n5oj0z4z05IrX8oqzs8v+6o7u+Yz34ozyz4qzrs7m90lZRYnF3E1JSo+Cg87n24j3z4z2xIzwyYqxhM7l/Yj39Yn56YzyzIqztc7n34j0+Iz0x4zz6Y+2qMvl8Ij0yYnL2Yzx+o+Iq87k9Ij0zYz07Izy+4qzn87n+YL07Iz0xonuyY2Jgc7n0oj0/oz16onKx4G6js7m9IzoxojpyIzz6Y+BlM7n5Ij37IntyIjn04uyo8/m4Y7K5Iz3+ovL6IyIkc7l34j33Iz264zw4Iqzrs7k/o/O8ojA7Izy14qwpcTmxIj0yYvP4Ird8oqznMjj0Ij364z0zozy54qzl87n4Ij044z16onN7IqwpM7n1Y3F04z0w4zyyIqzps7m9IP8yIz07InG6Yqwu87n+Y7wwoz0y4zyzoqzus7ny4j0/oz16k0OFQ==";
+    var PAID_DATA = null;
+    function loadPaidData() {
+      if (PAID_DATA) return PAID_DATA;
+      var key = "hoshi27-fukugou";
+      var bin = atob(PAID_BLOB);
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i) ^ key.charCodeAt(i % key.length);
+      PAID_DATA = JSON.parse(new TextDecoder("utf-8").decode(bytes));
+      return PAID_DATA;
+    }
+
+    /* ============ 購入後の保存・見返し方 ============
+       このページは入力や結果をサーバーに保存しない。
+       手元に残す方法は、有料分が表示されている間にテキストで保存すること。 */
+    function rereadBoxHtml() {
+      return '<div class="reread-box">' +
+        '<p class="rb-title">購入後の受け取り方（ダウンロード）</p>' +
+        '<p>決済が終わると自動でこのページに戻り、有料分が表示され、鑑定を<strong>ファイルでダウンロード</strong>できます。ファイルは手元に残って、いつでも見返せます。</p>' +
+        '<ol>' +
+          '<li>支払いが終わると、<strong>自動でこのページに戻ります</strong>（自動で戻らない場合は、Stripeからの領収メールをご確認のうえ、お問い合わせください）。</li>' +
+          '<li>戻ると、入力した内容が復元されて有料分が表示されます。<strong>表示されない場合は、購入時と同じ誕生日・血液型</strong>（深掘り鑑定はテーマ・言葉の強さ・お相手の情報も同じ）を<strong>入れ直してください</strong>。</li>' +
+          '<li>開いたら、鑑定の上にある<strong>「鑑定文をファイルでダウンロードする」ボタン</strong>を押してください。ファイルがあなたの端末に保存され、ページを閉じた後も、端末やブラウザが変わっても見返せます。</li>' +
+        '</ol>' +
+        '<p>このページ自体は鑑定結果を保存しないので、ダウンロードしたファイルが、あなたの手元に残る鑑定です。</p>' +
+      '</div>';
+    }
+    function saveBoxHtml(prefix) {
+      return '<div class="save-box">' +
+        '<h4>鑑定文をダウンロードする</h4>' +
+        '<p>決済ありがとうございました。鑑定文をファイルでダウンロードできます。ファイルは手元に残って、いつでも見返せます。このページは鑑定結果を保存しないので、ページを閉じる前にダウンロードしてください。</p>' +
+        '<button type="button" class="save-btn" id="' + prefix + 'SaveBtn">鑑定文をファイルでダウンロードする</button>' +
+        '<p class="save-done" id="' + prefix + 'SaveDone">ダウンロードしました。</p>' +
+        '<ul class="device-note">' +
+          '<li><b>iPhone：</b>「ファイル」アプリのダウンロード先に入ります（そのまま画面に開く場合もあります。その場合は共有ボタンから保存してください）</li>' +
+          '<li><b>Android：</b>ダウンロードフォルダに入ります</li>' +
+          '<li><b>パソコン：</b>ダウンロードフォルダに入ります</li>' +
+        '</ul>' +
+        '<p class="inapp-note" id="' + prefix + 'InappNote">Instagramなどのアプリの中のブラウザでは、ダウンロードできない場合があります。その場合は、右上のメニュー（…）から「ブラウザで開く」を選んで、通常のブラウザで開き直してください。</p>' +
+        '<p style="margin-top:10px">ダウンロードできなくても、鑑定文はこの画面のままで読めます。ダウンロードは、手元に残すためのものです。</p>' +
+      '</div>';
+    }
+    function downloadReadingFile(filename, title, bodyText) {
+      if (!PAID_UNLOCKED) return; // 未開放では、呼び出し元に関係なくダウンロードしない
+      var text = title + "\n" + "星よみの部屋 ─ 詳細版\n" + "保存日：" + new Date().toLocaleDateString("ja-JP") + "\n\n" + bodyText.replace(/\n{3,}/g, "\n\n").trim() + "\n";
+      var blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    }
+    /* 表示中の鑑定（HTML）から、ダウンロード用テキストを組み立てる。
+       見出し・段落・章・箇条書きごとに改行を入れ、1行に潰れない形にする。 */
+    function readingTextFromHtml(root) {
+      var BLOCK = { P: 1, DIV: 1, SECTION: 1, H1: 1, H2: 1, H3: 1, H4: 1, H5: 1, H6: 1, UL: 1, OL: 1, DL: 1, DT: 1, DD: 1, LI: 1 };
+      function walk(node) {
+        if (node.nodeType === 3) return node.nodeValue;
+        if (node.nodeType !== 1) return "";
+        if (node.tagName === "BR") return "\n";
+        if (node.tagName === "SCRIPT" || node.tagName === "STYLE") return "";
+        var inner = "";
+        for (var i = 0; i < node.childNodes.length; i++) inner += walk(node.childNodes[i]);
+        if (node.tagName === "LI") return "\n・" + inner.trim() + "\n";
+        if (BLOCK[node.tagName]) return "\n\n" + inner.trim() + "\n\n";
+        // ラベル（.k）と値（.v）が横に並ぶ行は、ファイルでは「ラベル：値」にする
+        if (node.classList && node.classList.contains("k")) {
+          var ns = node.nextElementSibling;
+          if (ns && ns.classList && ns.classList.contains("v")) return inner.trim() + "：";
+        }
+        // スコアのラベル行（meter-label の最初の要素）も「ラベル：値」にする
+        if (node.tagName === "SPAN" && node.parentNode && node.parentNode.classList && node.parentNode.classList.contains("meter-label") && node.parentNode.firstElementChild === node) {
+          return inner.trim() + "：";
+        }
+        return inner;
+      }
+      var raw = walk(root);
+      var lines = raw.split("\n").map(function (s) { return s.replace(/\s+/g, " ").trim(); });
+      var out = [];
+      for (var j = 0; j < lines.length; j++) {
+        if (lines[j]) out.push(lines[j]);
+        else if (out.length && out[out.length - 1] !== "") out.push("");
+      }
+      return out.join("\n").trim();
+    }
+    function attachSaveButton(prefix, filename, title, containerEl) {
+      var btn = document.getElementById(prefix + "SaveBtn");
+      if (!btn) return;
+      // アプリ内ブラウザでは注意書きを目立たせる
+      var inappNote = document.getElementById(prefix + "InappNote");
+      if (inappNote && /Instagram|FBAN|FBAV|FB_IAB|Line\/|Twitter/i.test(navigator.userAgent || "")) {
+        inappNote.classList.add("strong");
+        inappNote.textContent = "今開いているのはアプリの中のブラウザのため、ダウンロードできない場合があります。その場合は、右上のメニュー（…）から「ブラウザで開く」を選んで、通常のブラウザで開き直してください。鑑定文はこの画面のままでも読めます。";
+      }
+      btn.addEventListener("click", function () {
+        if (!PAID_UNLOCKED) return; // 未開放ではダウンロードしない
+        var body = "";
+        if (containerEl) {
+          // ダウンロード用の案内やボタンはファイルに入れない
+          var clone = containerEl.cloneNode(true);
+          var extras = clone.querySelectorAll(".save-box, .again-btn, button, .screen-only, .reread-box");
+          for (var i = 0; i < extras.length; i++) extras[i].remove();
+          body = readingTextFromHtml(clone);
+        }
+        downloadReadingFile(filename, title, body);
+        var done = document.getElementById(prefix + "SaveDone");
+        if (done) {
+          var ua = navigator.userAgent || "";
+          if (/iPhone|iPad|iPod/i.test(ua)) {
+            done.textContent = "ダウンロードしました。iPhoneでは「ファイル」アプリのダウンロード先に入っています（画面にそのまま開いた場合は、共有ボタンから保存してください）。";
+          } else if (/Android/i.test(ua)) {
+            done.textContent = "ダウンロードしました。Androidではダウンロードフォルダに入っています。";
+          } else {
+            done.textContent = "ダウンロードしました。パソコンではダウンロードフォルダに入っています。";
+          }
+          done.classList.add("show");
+        }
+      });
+    }
+
+    /* 深掘り鑑定・全9章の本文を組み立てる（文章は loadPaidData() で復元したデータから作る） */
+    function buildPaidChapters(ctx) {
+      var PD = loadPaidData();
+      var z = ctx.zodiac, bd = ctx.bdata, th = ctx.theme, partner = ctx.partner;
+      var deep = PD.themeDeep[ctx.themeKey];
+      var num = ((ctx.month + ctx.day - 1) % 9) + 1;
+      var numData = PD.numText[String(num)];
+      var lucky = PD.lucky[z.element];
+      var now = new Date();
+      var monthRows = "";
+      for (var k = 0; k < 3; k++) {
+        var mm = ((now.getMonth() + k) % 12) + 1;
+        var sc = fortuneScore(ctx.seed, 70 + k * 2);
+        monthRows += "<p><strong>" + mm + "月（" + sc + "点）</strong>：" + esc(pick(ctx.seed, PD.monthText, 10 + k)) + esc(pick(ctx.seed, PD.monthTextB, 20 + k)) + "</p>";
+      }
+      var goodMonth = ((now.getMonth() + 1) % 12) + 1;
+      var goodDay = ((ctx.seed >>> 0) % 27) + 1;
+      var badMonth = ((now.getMonth() + 2) % 12) + 1;
+      var badDay = (((ctx.seed >>> 4) % 27) + 1);
+      if (goodMonth === badMonth && goodDay === badDay) badDay = (badDay % 27) + 1;
+      var ziIdx = ZODIAC.indexOf(z);
+      var bloodKey = "";
+      for (var bk in BLOOD) { if (BLOOD[bk] === bd) bloodKey = bk; }
+      var ch5;
+      if (partner) {
+        ch5 = "<p>" + esc(deep[1]) + "</p><p>" + esc(deep[2]) + "</p><p>" + esc(deep[4]) + "</p>" +
+          "<p>" + esc(PD.tpl.ch5pair.replace("{e1}", z.element).replace("{e2}", partner.zodiac.element)) + "</p>" +
+          "<p>" + esc(PD.tpl.ch5b) + "</p>";
+      } else {
+        ch5 = "<p>" + esc(deep[1]) + "</p><p>" + esc(deep[2]) + "</p><p>" + esc(deep[4]) + "</p>" +
+          "<p>" + esc(PD.tpl.ch5b) + "</p>";
+      }
+      var finalMsg = ctx.tone === "gentle" ? PD.tpl.finalGentle : ctx.tone === "spicy" ? PD.tpl.finalSpicy : PD.tpl.finalNormal;
+      var final2 = ctx.tone === "gentle" ? PD.tpl.final2Gentle : ctx.tone === "spicy" ? PD.tpl.final2Spicy : PD.tpl.final2Normal;
+      var chapters = [
+        { t: "あなたの本質 ― 星と血液型が重なる場所", body: "<p>" + esc(PD.essenceDeep[ziIdx]) + "</p><p>" + esc(PD.bloodDeep[bloodKey]) + "</p><p>" + esc(PD.tpl.ch1b) + "</p>" },
+        { t: th.label + "の全体像と、これからの流れ", body: "<p>" + esc(deep[0]) + "</p><p>" + esc(deep[3]) + "</p><p>" + esc(PD.tpl.ch2b) + "</p>" },
+        { t: "これからの3ヶ月 ― 月ごとの運勢", body: "<p>" + esc(PD.tpl.ch3b) + "</p>" + monthRows },
+        { t: "注意日と好機日 ― 日付で見る運気の波", body: "<p><strong>好機日：" + goodMonth + "月" + goodDay + "日ごろ</strong>。" + esc(PD.tpl.ch4good) + "</p><p><strong>注意日：" + badMonth + "月" + badDay + "日ごろ</strong>。" + esc(PD.tpl.ch4bad) + "</p><p>" + esc(PD.tpl.ch4mid) + "</p>" },
+        { t: partner ? "二人の相性 深掘り ― 擦れる場面と約束の作り方" : th.label + "の深掘り ― つまずく場面と回避策", body: ch5 },
+        { t: "誕生日の数字（あなたの数）から読む運勢の癖", body: "<p>あなたの数は「" + num + "」― " + numData.name + "です。" + esc(numData.text) + "</p><p>" + esc(PD.tpl.ch6b) + "</p><p>" + esc(PD.numDeep[String(num)]) + "</p><p>" + esc(PD.tpl.ch6c) + "</p>" },
+        { t: "血液型の気質 深掘り ― 強みの出方と弱みの出方", body: "<p>" + esc(PD.bloodWeak[bloodKey]) + "</p><p>" + esc(PD.tpl.ch7c) + "</p><p>" + esc(PD.bloodRx2[bloodKey]) + "</p>" },
+        { t: "開運アクションとラッキー要素", body: "<ul><li>ラッキーカラー：" + lucky.color + "</li><li>ラッキーアイテム：" + lucky.item + "</li><li>力をもらえる場所：" + lucky.spot + "</li><li>開運アクション：" + lucky.action + "</li></ul><p>" + esc(PD.luckyAction[z.element]) + "</p><p>" + esc(PD.tpl.ch8b) + "</p><p>" + esc(PD.tpl.ch8c) + "</p>" },
+        { t: "星よみからの最終メッセージ", body: "<p>" + esc(finalMsg) + "</p><p>" + esc(final2) + "</p>" }
+      ];
+      return chapters.map(function (c, i) {
+        return '<div class="paid-chapter"><h4>第' + (i + 1) + '章　' + esc(c.t) + '</h4>' + c.body + '</div>';
+      }).join("");
+    }
+
+    /* 2027年の運勢・有料版の全文を組み立てる
+       （理由の全部／鍵のテーマの深掘り／月ごとの流れ／過ごし方／ラッキー要素／一年の総括／処方） */
+    function buildPaid27(c) {
+      var PD = loadPaidData();
+      var F = PD.f27;
+      var s2;
+      if (c.corr2 > 0) s2 = F.s2pos.replace("{num}", c.num);
+      else if (c.corr2 < 0) s2 = F.s2neg.replace("{num}", c.num);
+      else s2 = F.s2zero.replace("{num}", c.num);
+      if (c.wasClamped) s2 += F.s2clamp.replace("{sign}", c.clampedTotal > 0 ? "+1段階" : c.clampedTotal < 0 ? "−1段階" : "0");
+      if (c.edgeClamped) s2 += (c.finalIdx === 0 ? F.s2edge0 : F.s2edge4);
+      var why = c.s1 + s2;
+      var monthsHtml = "";
+      for (var m = 1; m <= 12; m++) {
+        var variants = F.monthFlow[m - 1];
+        var v = variants[(c.zi + c.bloodIdx + c.num + m) % variants.length];
+        var note = F.monthNote[m - 1][(c.zi + c.bloodIdx + c.num + m + 1) % F.monthNote[m - 1].length];
+        // 星座（エレメント）・血液型・誕生日の数字で変わる、その人専用の一文を月ごとに足す
+        var extra = (m % 2 === 0)
+          ? F.monthElem[c.element][(c.zi + c.num + m) % F.monthElem[c.element].length]
+          : F.monthBlood[c.blood][(c.bloodIdx + c.num + m) % F.monthBlood[c.blood].length];
+        var extraNum = F.monthNum[String(c.num)][(c.zi + c.bloodIdx + m) % F.monthNum[String(c.num)].length];
+        monthsHtml += '<div class="f27-item"><span class="k">' + m + '月</span><p>' + esc(v) + esc(note) + esc(extra) + esc(extraNum) + '</p></div>';
+      }
+      var lucky = PD.lucky[c.element];
+      var luckyDay = ((c.num * 7 + c.zi * 3) % 28) + 1;
+      return '<div class="f27-paid" style="text-align:left">' +
+        '<span class="soon">有料版・表示中</span>' +
+        '<h4>2027年の運勢・有料版（全文）</h4>' +
+        '<div class="f27-item" style="margin-top:10px"><span class="k">なぜこの結果か（全部）</span><p>' + esc(why) + '</p></div>' +
+        '<div class="f27-item" style="margin-top:12px"><span class="k">鍵のテーマ「' + esc(c.theme) + '」の深掘り</span><p>' + esc(F.themeDeep[c.zi]) + '</p></div>' +
+        '<p style="font-weight:700;margin:16px 0 6px">月ごとの流れ（1月〜12月）</p>' +
+        '<div class="f27-items">' + monthsHtml + '</div>' +
+        '<div class="f27-item" style="margin-top:12px"><span class="k">気をつけたい時期（' + esc(c.cautionLabel) + '）の過ごし方</span><p>' + esc(F.caution[c.cautionKey]) + '</p></div>' +
+        '<div class="f27-item" style="margin-top:12px"><span class="k">ラッキー要素</span><ul style="margin:4px 0 0;padding-left:1.3em">' +
+          '<li>ラッキーカラー：' + esc(lucky.color) + '</li>' +
+          '<li>ラッキーアイテム：' + esc(lucky.item) + '</li>' +
+          '<li>力をもらえる場所：' + esc(lucky.spot) + '</li>' +
+          '<li>ラッキーデー：毎月' + luckyDay + '日</li>' +
+          '<li>ラッキーナンバー：' + c.num + '（あなたの数）</li></ul></div>' +
+        '<div class="f27-item" style="margin-top:12px"><span class="k">一年を通して</span><p>' + esc(F.rankClose[c.finalIdx]) + '</p></div>' +
+        '<div class="f27-item" style="margin-top:12px"><span class="k">処方 ― 2027年、こう動くと良い</span><p>' + esc(F.rxIntro) + '</p><ol style="margin:4px 0 0;padding-left:1.3em">' +
+          '<li>' + esc(F.themeRx[c.zi]) + '</li>' +
+          '<li>' + esc(F.bloodRx[c.blood]) + '</li>' +
+          '<li>' + esc(lucky.action) + '</li>' +
+          '<li>' + esc(F.cautionRx[c.cautionKey]) + '</li></ol></div>' +
+      '</div>';
+    }
+
+    /* ============ フォーム連動 ============ */
+    var form = document.getElementById("form");
+    var DAYS_IN_MONTH_MAIN = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    function setupMonthDay(monthSel, daySel, out) {
+      var mHtml = '<option value="">月を選ぶ</option>';
+      for (var mm = 1; mm <= 12; mm++) mHtml += '<option value="' + mm + '">' + mm + '月</option>';
+      monthSel.innerHTML = mHtml;
+      function rebuildDays() {
+        var m = parseInt(monthSel.value, 10);
+        var prev = daySel.value;
+        var max = m ? DAYS_IN_MONTH_MAIN[m - 1] : 31;
+        var html = '<option value="">日を選ぶ</option>';
+        for (var d = 1; d <= max; d++) html += '<option value="' + d + '">' + d + '日</option>';
+        daySel.innerHTML = html;
+        if (prev && parseInt(prev, 10) <= max) daySel.value = prev;
+      }
+      function showZ() {
+        var m = parseInt(monthSel.value, 10), d = parseInt(daySel.value, 10);
+        if (!m || !d) { out.textContent = ""; return; }
+        var z = zodiacFromDate(m, d);
+        out.textContent = "→ " + z.name + "（" + z.reading + "）・" + z.element + "のエレメント";
+      }
+      monthSel.addEventListener("change", function () { rebuildDays(); showZ(); });
+      daySel.addEventListener("change", showZ);
+      rebuildDays();
+    }
+    var birthMonthSel = document.getElementById("birthMonth");
+    var birthDaySel = document.getElementById("birthDay");
+    setupMonthDay(birthMonthSel, birthDaySel, document.getElementById("zodiacAuto"));
+    var pMonthSel = document.getElementById("pMonth");
+    var pDaySel = document.getElementById("pDay");
+    setupMonthDay(pMonthSel, pDaySel, document.getElementById("pZodiacAuto"));
+
+    var partnerArea = document.getElementById("partnerArea");
+    form.addEventListener("change", function (e) {
+      if (e.target.name === "theme") partnerArea.hidden = e.target.value !== "match";
+    });
+
+    function checkedVal(name) {
+      var el = form.querySelector('input[name="' + name + '"]:checked');
+      return el ? el.value : "";
+    }
+
+    /* ============ 鑑定生成 ============ */
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var errBox = document.getElementById("error");
+      var bMonth = parseInt(birthMonthSel.value, 10);
+      var bDay = parseInt(birthDaySel.value, 10);
+      var blood = checkedVal("blood");
+      var themeKey = checkedVal("theme") || "love";
+      var tone = checkedVal("tone") || "normal";
+      var errors = [];
+      if (!bMonth || !bDay) errors.push("誕生日（月と日）");
+      if (!blood) errors.push("血液型");
+
+      var partner = null;
+      if (themeKey === "match") {
+        var pMonth = parseInt(pMonthSel.value, 10);
+        var pDay = parseInt(pDaySel.value, 10);
+        var pBlood = checkedVal("pBlood");
+        if (!pMonth || !pDay) errors.push("お相手の誕生日（月と日）");
+        if (!pBlood) errors.push("お相手の血液型");
+        if (pMonth && pDay && pBlood) {
+          partner = { month: pMonth, day: pDay, blood: pBlood, zodiac: zodiacFromDate(pMonth, pDay) };
+        }
+      }
+      if (errors.length) {
+        errBox.textContent = "未入力の項目があります：" + errors.join("、") + " を選んでください。";
+        errBox.classList.add("show");
+        errBox.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+      errBox.classList.remove("show");
+
+      var zodiac = zodiacFromDate(bMonth, bDay);
+      var bdata = BLOOD[blood];
+      var seed = seedFrom(bMonth + "-" + bDay + "|" + blood + "|" + themeKey + (partner ? "|" + partner.month + "-" + partner.day + partner.blood : ""));
+      var theme = THEME[themeKey];
+      var birthLabel = bMonth + "月" + bDay + "日生まれ";
+
+      /* ---- 総合コメント（トーン別） ---- */
+      var verdict;
+      if (tone === "gentle") {
+        verdict = zodiac.name + bdata.label + "のあなたは、" + theme.label + "において「自分のペースを大切にすること」が幸運の鍵になる星回りです。焦らなくて大丈夫。あなたの良さは、ちゃんと届く人に届いています。";
+      } else if (tone === "spicy") {
+        verdict = "最初に言っておきます。" + zodiac.name + bdata.label + "のあなた、" + theme.label + "に関しては「分かっているのに動いていない」ことが一番の問題です。運気そのものは悪くありません。悪いのは、あなたの先送りの癖です。";
+      } else {
+        verdict = zodiac.name + bdata.label + "のあなたは、" + theme.label + "において土台の力は十分にあります。ただし、力を出す「順番」を間違えると、結果が半分になる星回りです。この鑑定では、その順番をはっきり示します。";
+      }
+
+      var scores;
+      if (partner) {
+        var elemScore = ELEMENT_MATCH[zodiac.element][partner.zodiac.element];
+        var blScore = bloodMatch(blood, partner.blood);
+        var total = Math.round((elemScore * 0.55 + blScore * 0.45) + ((seed % 7) - 3));
+        total = Math.max(30, Math.min(98, total));
+        scores = [
+          { k: "総合相性", v: total, unit: "点" },
+          { k: "心の噛み合い", v: Math.max(25, Math.min(98, elemScore + (seed % 5) - 2)), unit: "点" },
+          { k: "日常の相性", v: Math.max(25, Math.min(98, blScore + (seed % 5) - 2)), unit: "点" }
+        ];
+      } else {
+        scores = [
+          { k: themeKey === "money" ? "金運" : theme.label + "運", v: fortuneScore(seed, 72), unit: "点" },
+          { k: "総合運", v: fortuneScore(seed >>> 3, 68), unit: "点" },
+          { k: "開運度", v: fortuneScore(seed >>> 5, 66), unit: "点" }
+        ];
+      }
+
+      /* ---- 本文セクション ---- */
+      var harshTitle, harshText, rxTitle;
+      if (tone === "gentle") {
+        harshTitle = "そっと伝えておきたいこと";
+        harshText = zodiac.shadow + " " + bdata.shadow + " でも、大丈夫。これは欠点ではなく、あなたの個性の裏側です。少しだけ意識を向けるだけで、見える景色が変わります。";
+        rxTitle = "今日からできる、小さな一歩";
+      } else if (tone === "spicy") {
+        harshTitle = "はっきり言います。ここが問題です";
+        harshText = zodiac.harsh + " さらに言えば、" + bdata.shadow + " 厳しい言い方になりましたが、これは運勢や性格の癖への指摘です。あなたの人格を否定しているのではありません。癖は、知れば直せます。";
+        rxTitle = "処方箋 ― まずこれをやりなさい";
+      } else {
+        harshTitle = "気をつけたいポイント";
+        harshText = zodiac.shadow + " " + bdata.shadow + " これは人格の問題ではなく、運勢と性格の「癖」の話です。癖は自覚した時点で、半分は直っています。";
+        rxTitle = "処方箋 ― 具体的にどうするか";
+      }
+
+      var essenceText = zodiac.core + " " + bdata.mod;
+      var themeText;
+      if (partner) {
+        themeText = "あなたは" + zodiac.name + "×" + bdata.label + "、お相手は" + partner.zodiac.name + "×" + BLOOD[partner.blood].label + "。"
+          + zodiac.element + "のエレメントと" + partner.zodiac.element + "のエレメントの組み合わせは、"
+          + (ELEMENT_MATCH[zodiac.element][partner.zodiac.element] >= 85 ? "互いの熱量や価値観が自然に噛み合う、好相性の組み合わせです。"
+            : ELEMENT_MATCH[zodiac.element][partner.zodiac.element] >= 70 ? "歩幅は違っても、方向は合わせられる組み合わせです。違いを「翻訳」できるかが鍵です。"
+            : "正直に言えば、放っておくと擦れ違いやすい組み合わせです。ただし、擦れる場所が分かっている関係は、知らない関係よりずっと強くなれます。")
+          + " " + theme.focus;
+      } else {
+        themeText = pick(seed, [zodiac[themeKey === "love" ? "love" : themeKey === "work" ? "work" : "money"], zodiac.core], 1) + " " + theme.focus;
+        if (themeKey === "love") themeText = zodiac.love + " " + theme.focus;
+        if (themeKey === "work") themeText = zodiac.work + " " + theme.focus;
+        if (themeKey === "money") themeText = zodiac.money + " " + theme.focus;
+      }
+
+      var rxItems = theme.rx.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("");
+      var bloodRx = "<li>" + esc(bdata.rx) + "</li>";
+
+      var scoreHtml = scores.map(function (s) {
+        return '<div class="score-chip"><span class="k">' + s.k + '</span><span class="v">' + s.v + '<small> ' + s.unit + '</small></span></div>';
+      }).join("");
+
+      /* ---- 有料部分（購入の流れ） ----
+         決済が済んでいない間は、鑑定の中身は一切出力しない。
+         ここで組み立てるのは「確認内容」と「章のタイトル」までで、本文は含めない。 */
+      var toneLabel = tone === "gentle" ? "やさしい" : tone === "spicy" ? "辛口" : "ふつう";
+      var birthText = bMonth + "月" + bDay + "日";
+      var chapters = [
+        "あなたの本質 ― 星と血液型が重なる場所",
+        theme.label + "の全体像と、これからの流れ",
+        "これからの3ヶ月 ― 月ごとの運勢",
+        "注意日と好機日 ― 日付で見る運気の波",
+        partner ? "二人の相性 深掘り ― 擦れる場面と約束の作り方" : theme.label + "の深掘り ― つまずく場面と回避策",
+        "誕生日の数字（あなたの数）から読む運勢の癖",
+        "血液型の気質 深掘り ― 強みの出方と弱みの出方",
+        "開運アクションとラッキー要素",
+        "星よみからの最終メッセージ"
+      ];
+      var chapterHtml = chapters.map(function (t, i) {
+        return '<li><span>第' + (i + 1) + '章　' + esc(t) + '</span><span class="ch-lock">未購入</span></li>';
+      }).join("");
+      var confirmHtml =
+        '<div><dt>テーマ</dt><dd>' + theme.label + '</dd></div>' +
+        '<div><dt>誕生日</dt><dd>' + birthText + '（' + zodiac.name + '）</dd></div>' +
+        '<div><dt>タイプ</dt><dd>' + zodiac.name + ' × ' + bdata.label + '</dd></div>' +
+        '<div><dt>言葉の強さ</dt><dd>' + toneLabel + '</dd></div>' +
+        (partner ? '<div><dt>お相手</dt><dd>' + partner.month + '月' + partner.day + '日生まれ（' + partner.zodiac.name + ' × ' + BLOOD[partner.blood].label + '）</dd></div>' : '') +
+        '<div><dt>商品</dt><dd>深掘り鑑定（買い切り・全9章）</dd></div>' +
+        '<div><dt>2027年の運勢</dt><dd>有料版（続き）も含まれます</dd></div>' +
+        '<div><dt>金額</dt><dd class="amount">¥2,980<small>（税込）</small></dd></div>';
+
+      /* ---- 有料セクション（購入の流れ／解放後は全9章の本文） ---- */
+      var paidSectionHtml;
+      if (PAID_UNLOCKED) {
+        paidSectionHtml =
+          '<div class="section">' +
+            '<h3><span class="no">4</span>深掘り鑑定（全9章） <span class="paid-tag">表示中</span></h3>' +
+            '<p class="screen-only">決済ありがとうございました。深掘り鑑定の全文（全9章）です。まずは下のボタンで、鑑定文をファイルでダウンロードしてください。2027年の運勢の有料版も、上の「2027年の運勢」の結果で全文が開き、同じようにダウンロードできます。</p>' +
+            saveBoxHtml("deep") +
+            buildPaidChapters({ zodiac: zodiac, bdata: bdata, theme: theme, themeKey: themeKey, partner: partner, tone: tone, seed: seed, month: bMonth, day: bDay }) +
+          '</div>';
+      } else {
+        paidSectionHtml =
+          '<div class="section">' +
+            '<h3><span class="no">4</span>深掘り鑑定（有料） <span class="paid-tag">買い切り ¥2,980・全9章</span></h3>' +
+            '<p>無料部分はここまでです。深掘り鑑定は、決済が終わると自動でこのページに戻り、全文がそのまま表示されます。料金は買い切り¥2,980（1回分）で、テーマ別の深掘り鑑定と、2027年の運勢の有料版（理由の全部・月ごとの流れ・テーマの深掘り・過ごし方）の両方が含まれます。占いごとに別料金はかかりません。流れは次の4段階です。</p>' +
+            '<ol class="flow-steps">' +
+              '<li class="current"><span class="fs-no">1</span>内容の確認</li>' +
+              '<li><span class="fs-no">2</span>購入ボタン</li>' +
+              '<li><span class="fs-no">3</span>決済</li>' +
+              '<li><span class="fs-no">4</span>鑑定の表示</li>' +
+            '</ol>' +
+            '<div class="flow-block">' +
+              '<h4><span class="step-badge">STEP 1</span>テーマと入力内容の確認</h4>' +
+              '<dl class="confirm-list">' + confirmHtml + '</dl>' +
+              '<p class="paid-note">内容が違う場合は、上のフォームで直してから、もう一度「無料で鑑定する」を押してください。</p>' +
+            '</div>' +
+            '<div class="flow-block">' +
+              '<h4><span class="step-badge">STEP 2</span>購入ボタン</h4>' +
+              '<div class="buy-row">' +
+                '<a class="paid-btn" href="https://buy.stripe.com/28E5kEdn64dm96U4jhcV201">深掘り鑑定を買う（2,980円）</a>' +
+                '<a class="legal-link" href="#tokushoho">特定商取引法に基づく表記</a>' +
+              '</div>' +
+              '<p class="paid-note">ボタンを押すとStripeの決済画面へ進みます。</p>' +
+            '</div>' +
+            '<div class="flow-block is-waiting">' +
+              '<h4><span class="step-badge">STEP 3</span>決済（Stripe）</h4>' +
+              '<p>購入ボタンを押すとStripeの決済画面へ進みます</p>' +
+              '<p class="paid-note">決済はStripeの画面で処理され、カード情報がこのサイトに保存されることはありません。</p>' +
+            '</div>' +
+            '<div class="flow-block is-waiting">' +
+              '<h4><span class="step-badge">STEP 4</span>鑑定の表示（全9章）</h4>' +
+              '<ol class="chapter-list">' + chapterHtml + '</ol>' +
+              '<p class="paid-note">決済が終わると自動でこのページに戻り、9章すべての鑑定文がそのまま表示されます。表示されない場合は、購入時と同じ内容を入れ直してください。</p>' +
+            '</div>' +
+            rereadBoxHtml() +
+          '</div>';
+      }
+
+      var result = document.getElementById("result");
+      result.innerHTML =
+        '<div class="result-head">' +
+          '<p class="for">' + birthLabel + 'の鑑定結果</p>' +
+          '<h2>' + zodiac.name + ' × ' + bdata.label + (partner ? '　×　' + partner.zodiac.name + ' × ' + BLOOD[partner.blood].label : '') + '</h2>' +
+          '<p class="type-line">テーマ：<b>' + theme.label + '</b>／ 言葉の強さ：<b>' + toneLabel + '</b></p>' +
+          '<div class="verdict">「' + esc(verdict) + '」</div>' +
+          '<div class="score-row">' + scoreHtml + '</div>' +
+        '</div>' +
+
+        '<div class="section">' +
+          '<h3><span class="no">1</span>あなたの本質 <span class="free-tag">無料</span></h3>' +
+          '<p>' + esc(essenceText) + '</p>' +
+        '</div>' +
+
+        '<div class="section">' +
+          '<h3><span class="no">2</span>' + theme.label + 'の要点 <span class="free-tag">無料</span></h3>' +
+          '<p>' + esc(themeText) + '</p>' +
+          '<div class="meter-label"><span>' + (themeKey === "money" ? "金運" : theme.label + "運") + 'の流れ</span><span>' + scores[0].v + '点</span></div>' +
+          '<div class="meter"><i style="width:' + scores[0].v + '%"></i></div>' +
+        '</div>' +
+
+        '<div class="section">' +
+          '<h3><span class="no">3</span>星よみからの指摘 <span class="free-tag">無料</span></h3>' +
+          '<div class="harsh-box"><p class="hb-title">' + harshTitle + '</p><p>' + esc(harshText) + '</p></div>' +
+          '<div class="rx-box"><p class="rx-title">' + rxTitle + '</p><ol>' + rxItems + bloodRx + '</ol></div>' +
+        '</div>' +
+
+        paidSectionHtml +
+
+        '<button type="button" class="again-btn" id="againBtn">条件を変えて、もう一度鑑定する</button>';
+
+      result.classList.add("show");
+      if (PAID_UNLOCKED) {
+        attachSaveButton("deep", "hoshiyomi-deep-" + themeKey + "-" + bMonth + "gatsu" + bDay + "nichi-" + blood + "gata.txt", "深掘り鑑定（全9章）", result);
+      }
+      document.getElementById("againBtn").addEventListener("click", function () {
+        document.getElementById("form").scrollIntoView({ behavior: "smooth" });
+      });
+      setTimeout(function () { result.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
+    });
+    </script>
+
+    <script>
+    "use strict";
+    /* ============ 2027年の運勢・詳細版（無料分＋有料版） ============ */
+    (function () {
+      // 星座テーブル（開始日・終了日はその日を含む）。並びはランク表と対応。
+      var Z27 = [
+        { name: "牡羊座", from: [3, 21], to: [4, 19], theme: "新しい挑戦" },
+        { name: "牡牛座", from: [4, 20], to: [5, 20], theme: "お金と暮らしの整え直し" },
+        { name: "双子座", from: [5, 21], to: [6, 21], theme: "人とのつながり" },
+        { name: "蟹座", from: [6, 22], to: [7, 22], theme: "家族や身近な人との時間" },
+        { name: "獅子座", from: [7, 23], to: [8, 22], theme: "自分を出すこと" },
+        { name: "乙女座", from: [8, 23], to: [9, 22], theme: "健康と生活リズム" },
+        { name: "天秤座", from: [9, 23], to: [10, 23], theme: "恋愛と対人関係" },
+        { name: "蠍座", from: [10, 24], to: [11, 22], theme: "深く集中する取り組み" },
+        { name: "射手座", from: [11, 23], to: [12, 21], theme: "学びと移動" },
+        { name: "山羊座", from: [12, 22], to: [1, 19], theme: "仕事と目標の積み上げ" },
+        { name: "水瓶座", from: [1, 20], to: [2, 18], theme: "新しいやり方への切り替え" },
+        { name: "魚座", from: [2, 19], to: [3, 20], theme: "直感と優しさ" }
+      ];
+      // 元のランク表（星座×血液型）。血液型の並びは A, B, O, AB。0=大吉 1=中吉 2=吉 3=小吉 4=末吉
+      var RANK27 = [
+        [0, 2, 4, 1], [1, 3, 0, 2], [2, 4, 1, 3], [3, 0, 2, 4],
+        [4, 1, 3, 0], [0, 2, 4, 1], [1, 3, 0, 2], [2, 4, 1, 3],
+        [3, 0, 2, 4], [4, 1, 3, 0], [0, 2, 4, 1], [1, 3, 0, 2]
+      ];
+      var RANK_NAMES = ["大吉", "中吉", "吉", "小吉", "末吉"];
+      var BLOOD_IDX = { A: 0, B: 1, O: 2, AB: 3 };
+      var BLOOD_REASON = {
+        A: "慎重に進める力が追い風",
+        B: "好きだと感じる気持ちが追い風",
+        O: "大らかさが追い風",
+        AB: "独自の見方が追い風"
+      };
+      var DAYS_IN_MONTH = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+      // うるう年（2024年）を基準にした年間通算日。2月29日も扱えるようにするため。
+      var CUM = [0, 31, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335];
+      function doy(m, d) { return CUM[m - 1] + d; }
+      function circDist(a, b) { var diff = Math.abs(a - b); return Math.min(diff, 366 - diff); }
+
+      function zodiacIndex(m, d) {
+        for (var i = 0; i < Z27.length; i++) {
+          var f = Z27[i].from[0] * 100 + Z27[i].from[1];
+          var t = Z27[i].to[0] * 100 + Z27[i].to[1];
+          var v = m * 100 + d;
+          if (f <= t) { if (v >= f && v <= t) return i; }
+          else { if (v >= f || v <= t) return i; }
+        }
+        return 9;
+      }
+
+      var form27 = document.getElementById("form27");
+      var monthSel = document.getElementById("month27");
+      var daySel = document.getElementById("day27");
+      var zodiacOut = document.getElementById("zodiac27");
+      var err27 = document.getElementById("error27");
+      var result27 = document.getElementById("result27");
+
+      var mHtml = '<option value="">月を選ぶ</option>';
+      for (var mm = 1; mm <= 12; mm++) mHtml += '<option value="' + mm + '">' + mm + '月</option>';
+      monthSel.innerHTML = mHtml;
+
+      function rebuildDays() {
+        var m = parseInt(monthSel.value, 10);
+        var prev = daySel.value;
+        var max = m ? DAYS_IN_MONTH[m - 1] : 31;
+        var html = '<option value="">日を選ぶ</option>';
+        for (var d = 1; d <= max; d++) html += '<option value="' + d + '">' + d + '日</option>';
+        daySel.innerHTML = html;
+        if (prev && parseInt(prev, 10) <= max) daySel.value = prev;
+      }
+      function showZodiac27() {
+        var m = parseInt(monthSel.value, 10), d = parseInt(daySel.value, 10);
+        if (!m || !d) { zodiacOut.textContent = ""; return; }
+        zodiacOut.textContent = "→ " + Z27[zodiacIndex(m, d)].name;
+      }
+      monthSel.addEventListener("change", function () { rebuildDays(); showZodiac27(); });
+      daySel.addEventListener("change", showZodiac27);
+      rebuildDays();
+
+      function esc27(s) {
+        return String(s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+
+      form27.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var m = parseInt(monthSel.value, 10);
+        var d = parseInt(daySel.value, 10);
+        var bloodEl = form27.querySelector('input[name="blood27"]:checked');
+        var blood = bloodEl ? bloodEl.value : "";
+        var errors = [];
+        if (!m || !d) errors.push("誕生日（月と日）");
+        if (!blood) errors.push("血液型");
+        if (errors.length) {
+          err27.textContent = "未入力の項目があります：" + errors.join("、") + " を選んでください。";
+          err27.classList.add("show");
+          err27.scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+        err27.classList.remove("show");
+
+        var zi = zodiacIndex(m, d);
+        var z = Z27[zi];
+        var bi = BLOOD_IDX[blood];
+        var base = RANK27[zi][bi];
+
+        /* 補正1（境目）: 開始日・終了日の前後2日以内なら隣の星座と比べる */
+        var bDoy = doy(m, d);
+        var distStart = circDist(bDoy, doy(z.from[0], z.from[1]));
+        var distEnd = circDist(bDoy, doy(z.to[0], z.to[1]));
+        var border = false, neighborIdx = -1, corr1 = 0;
+        if (distStart <= 2 && distStart <= distEnd) { border = true; neighborIdx = (zi + 11) % 12; }
+        else if (distEnd <= 2) { border = true; neighborIdx = (zi + 1) % 12; }
+        if (border) {
+          var nBase = RANK27[neighborIdx][bi];
+          if (nBase < base) corr1 = 1;        // 隣が高い（ランクが上）→ +1段階
+          else if (nBase > base) corr1 = -1;  // 隣が低い → −1段階
+          else corr1 = 0;
+        }
+
+        /* 補正2（誕生日の数字） */
+        var num = ((m + d - 1) % 9) + 1;
+        var corr2 = (num === 3 || num === 6 || num === 9) ? 1 : (num === 2 || num === 5 || num === 8) ? 0 : -1;
+
+        /* 最終補正は −1〜+1 に収める。+1は1段階上（大吉寄り）、−1は1段階下（末吉寄り） */
+        var total = corr1 + corr2;
+        var clampedTotal = Math.max(-1, Math.min(1, total));
+        var wasClamped = total !== clampedTotal;
+        var finalIdx = Math.max(0, Math.min(4, base - clampedTotal));
+        var edgeClamped = (base - clampedTotal) !== finalIdx;
+
+        var caution = (num === 1 || num === 4 || num === 7) ? "春先（3〜4月）"
+          : (num === 2 || num === 5 || num === 8) ? "夏（7〜8月）" : "年末（11〜12月）";
+
+        /* なぜこの結果か（1〜2文） */
+        var s1;
+        if (border) {
+          if (corr1 > 0) s1 = "あなたの誕生日は" + z.name + "と" + Z27[neighborIdx].name + "の境目に近く、隣の星座の元のランクが高いため、境目の補正では1段階上がる計算になりました。";
+          else if (corr1 < 0) s1 = "あなたの誕生日は" + z.name + "と" + Z27[neighborIdx].name + "の境目に近く、隣の星座の元のランクが低いため、境目の補正では1段階下がる計算になりました。";
+          else s1 = "あなたの誕生日は星座の境目に近い日ですが、隣の" + Z27[neighborIdx].name + "と元のランクが同じだったため、境目による補正はありませんでした。";
+        } else {
+          s1 = "あなたの誕生日は星座の境目から離れているため、境目による補正はありません。";
+        }
+
+        var changed = finalIdx !== base;
+        if (border && corr1 !== 0 && !changed) {
+          s1 += "ただし、これは途中の補正です。誕生日の数字による補正と合わせた最終結果では、元のランクと同じになりました。";
+        }
+
+        /* ---- 有料版ブロック（解放後は全文／未解放は購入の流れ） ---- */
+        var paidBlock27;
+        if (PAID_UNLOCKED) {
+          paidBlock27 = buildPaid27({
+            s1: s1, corr2: corr2, num: num, wasClamped: wasClamped, clampedTotal: clampedTotal,
+            edgeClamped: edgeClamped, finalIdx: finalIdx, zi: zi, blood: blood, bloodIdx: bi,
+            theme: z.theme, element: zodiacFromDate(m, d).element,
+            cautionLabel: caution,
+            cautionKey: (num === 1 || num === 4 || num === 7) ? "spring" : (num === 2 || num === 5 || num === 8) ? "summer" : "yearend"
+          });
+        } else {
+          paidBlock27 =
+            '<div class="f27-paid">' +
+              '<h4>2027年の運勢・有料版</h4>' +
+              '<p>無料で見られるのは、ランクと「なぜこの結果か」の途中までです。有料版では、理由の全部、鍵のテーマの深掘り、月ごとの流れ（1月〜12月）、気をつけたい時期の過ごし方、ラッキー要素と処方まで読めます。</p>' +
+              '<p>有料版は「深掘り鑑定」（買い切り ¥2,980・全9章）としてお届けします。下の「テーマ別・深掘り鑑定」（占い2）と同じ1つの商品で、料金は1回分の¥2,980です。占いごとに別料金はかかりません。</p>' +
+              '<p>深掘り鑑定は、次の流れでお届けします。</p>' +
+              '<ol class="f27-flow">' +
+                '<li><span class="n">1</span><span>テーマと入力内容の確認</span></li>' +
+                '<li><span class="n">2</span><span>「深掘り鑑定を買う（2,980円）」ボタンから購入</span></li>' +
+                '<li><span class="n">3</span><span>決済（Stripe）</span></li>' +
+                '<li><span class="n">4</span><span>決済が終わると自動でこのページに戻り、深掘り鑑定（全9章）と、この有料版の全文がそのまま開きます（表示されない場合は、購入時と同じ内容を入れ直してください）</span></li>' +
+              '</ol>' +
+              '<a class="paid-btn" href="https://buy.stripe.com/28E5kEdn64dm96U4jhcV201">深掘り鑑定を買う（2,980円）</a>' +
+              '<p><a class="legal-link" href="#tokushoho">特定商取引法に基づく表記</a></p>' +
+              '<p>購入後の受け取り方は下をご覧ください。</p>' +
+              rereadBoxHtml() +
+            '</div>';
+        }
+
+        result27.innerHTML =
+          '<div class="f27-rankbox">' +
+            '<p class="f27-for">' + m + '月' + d + '日生まれ・' + esc27(z.name) + ' × ' + esc27(blood) + '型 の2027年</p>' +
+            '<p class="f27-rank">' + RANK_NAMES[finalIdx] + '</p>' +
+            '<p class="f27-base">' + (changed
+              ? '星座×血液型だけの元のランクは「' + RANK_NAMES[base] + '」。誕生日まで入れた詳細版では「' + RANK_NAMES[finalIdx] + '」になりました。'
+              : '星座×血液型だけの元のランクと同じ「' + RANK_NAMES[base] + '」です。') + '</p>' +
+          '</div>' +
+          '<div class="f27-items">' +
+            '<div class="f27-item"><span class="k">2027年の鍵のテーマ</span><span class="v">' + esc27(z.theme) + '</span></div>' +
+            '<div class="f27-item"><span class="k">追い風になるもの</span><span class="v">' + esc27(BLOOD_REASON[blood]) + '</span></div>' +
+            '<div class="f27-item"><span class="k">気をつけたい時期</span><span class="v">' + caution + '</span><p>この時期の過ごし方は、有料版でくわしく読めます。</p></div>' +
+            '<div class="f27-item"><span class="k">なぜこの結果か（途中まで）</span><p>' + esc27(s1) + '理由の続き（誕生日の数字による補正と、最終ランクの決まり方）は有料版で読めます。</p></div>' +
+          '</div>' +
+          '<p class="f27-free-end">― ここまでが無料分です ―</p>' +
+          (PAID_UNLOCKED ? saveBoxHtml("f27") : '') +
+          paidBlock27;
+        result27.classList.add("show");
+        if (PAID_UNLOCKED) {
+          attachSaveButton("f27", "hoshiyomi-2027-" + m + "gatsu" + d + "nichi-" + blood + "gata.txt", "2027年の運勢・有料版（全文）", result27);
+        }
+        setTimeout(function () { result27.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
+      });
+    })();
+    </script>
+
+    <script>
+    "use strict";
+    /* ============ 2つのフォームの入力連動 ============
+       誕生日（月・日）と血液型は、どちらか一方に入れればもう一方にも反映される。
+       入力は1回で済むようにするための連動で、保存・送信は一切しない。 */
+    (function () {
+      var syncing = false;
+      function fireChange(el) {
+        el.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      function syncDate(fromM, fromD, toM, toD) {
+        if (syncing) return;
+        syncing = true;
+        toM.value = fromM.value;
+        fireChange(toM); // 月の変更で日の選択肢が組み直される
+        toD.value = fromD.value;
+        fireChange(toD);
+        syncing = false;
+      }
+      function syncBlood(fromName, toName) {
+        if (syncing) return;
+        var src = document.querySelector('input[name="' + fromName + '"]:checked');
+        if (!src) return;
+        var dst = document.querySelector('input[name="' + toName + '"][value="' + src.value + '"]');
+        if (!dst || dst.checked) return;
+        syncing = true;
+        dst.checked = true;
+        fireChange(dst);
+        syncing = false;
+      }
+
+      var m27 = document.getElementById("month27"), d27 = document.getElementById("day27");
+      var mMain = document.getElementById("birthMonth"), dMain = document.getElementById("birthDay");
+
+      [m27, d27].forEach(function (el) {
+        el.addEventListener("change", function () { syncDate(m27, d27, mMain, dMain); });
+      });
+      [mMain, dMain].forEach(function (el) {
+        el.addEventListener("change", function () { syncDate(mMain, dMain, m27, d27); });
+      });
+      document.querySelectorAll('input[name="blood27"]').forEach(function (el) {
+        el.addEventListener("change", function () { syncBlood("blood27", "blood"); });
+      });
+      document.querySelectorAll('input[name="blood"]').forEach(function (el) {
+        el.addEventListener("change", function () { syncBlood("blood", "blood27"); });
+      });
+    })();
+    </script>
+
+    <script>
+    "use strict";
+    /* ============ 決済後に戻ってきたときの入力復元と自動表示 ============
+       入力は、この端末のブラウザ内（localStorage）にだけ残す。保存は24時間までで、
+       期限を過ぎた保存は使わずに消す。外部への送信はしない。
+       決済完了の印がある場合は、復元した入力で
+       両方の占いを自動で実行し、有料本文とダウンロードボタンをそのまま出す。 */
+    (function () {
+      var KEY = "hoshiyomi-inputs-v2";
+      var TTL = 24 * 60 * 60 * 1000; // 保存は24時間まで
+      var restoring = false;
+      function sGet() {
+        try {
+          var v = localStorage.getItem(KEY);
+          if (!v) return null;
+          var parsed = JSON.parse(v);
+          if (!parsed || !parsed.savedAt || (Date.now() - parsed.savedAt) > TTL) {
+            try { localStorage.removeItem(KEY); } catch (e) {}
+            return null;
+          }
+          return parsed.data || null;
+        } catch (e) { return null; }
+      }
+      function sSet(data) {
+        try { localStorage.setItem(KEY, JSON.stringify({ savedAt: Date.now(), data: data })); } catch (e) {}
+      }
+      function val(id) { var el = document.getElementById(id); return el ? el.value : ""; }
+      function radioVal(name) {
+        var el = document.querySelector('input[name="' + name + '"]:checked');
+        return el ? el.value : "";
+      }
+      function collect() {
+        return {
+          m: val("month27"), d: val("day27"), blood: radioVal("blood27"),
+          theme: radioVal("theme"), tone: radioVal("tone"),
+          pm: val("pMonth"), pd: val("pDay"), pblood: radioVal("pBlood")
+        };
+      }
+      document.addEventListener("change", function () {
+        if (restoring) return;
+        var data = collect();
+        if (data.m || data.d || data.blood) sSet(data);
+      });
+
+      function paramsFrom(str) {
+        var out = {};
+        if (!str) return out;
+        try {
+          var qs = str.indexOf("?") >= 0 ? str.slice(str.indexOf("?") + 1) : "";
+          qs = qs.split("#")[0];
+          new URLSearchParams(qs).forEach(function (v, k) { out[k] = v; });
+        } catch (e) {}
+        return out;
+      }
+      var urlData = {};
+      var p = paramsFrom(location.href);
+      ["m", "d", "blood", "theme", "tone", "pm", "pd", "pblood"].forEach(function (k) {
+        if (p[k]) urlData[k] = p[k];
+      });
+      var stored = sGet() || {};
+      var data = {};
+      ["m", "d", "blood", "theme", "tone", "pm", "pd", "pblood"].forEach(function (k) {
+        data[k] = urlData[k] || stored[k] || "";
+      });
+      if (!data.m && !data.d && !data.blood) {
+        if (PAID_UNLOCKED) document.getElementById("paidBanner").hidden = false;
+        return;
+      }
+
+      function fire(el) { el.dispatchEvent(new Event("change", { bubbles: true })); }
+      function setSelect(id, v) {
+        var el = document.getElementById(id);
+        if (el && v) { el.value = v; fire(el); }
+      }
+      function setRadio(name, v) {
+        if (!v) return;
+        var el = document.querySelector('input[name="' + name + '"][value="' + v + '"]');
+        if (el && !el.checked) { el.checked = true; fire(el); }
+      }
+      restoring = true;
+      setSelect("month27", data.m);
+      setSelect("day27", data.d);
+      setRadio("blood27", data.blood);
+      setRadio("theme", data.theme);
+      setRadio("tone", data.tone);
+      setSelect("pMonth", data.pm);
+      setSelect("pDay", data.pd);
+      setRadio("pBlood", data.pblood);
+      restoring = false;
+      // 復元だけでは保存日時を更新しない（毎日開いても24時間で消える仕様を守る）。
+      // URLで新しい入力が渡された場合だけ、新しい入力として保存する。
+      if (Object.keys(urlData).length) sSet(collect());
+
+      if (PAID_UNLOCKED) {
+        var banner = document.getElementById("paidBanner");
+        banner.hidden = false;
+        var complete27 = data.m && data.d && data.blood;
+        var completeDeep = complete27 && (data.theme !== "match" || (data.pm && data.pd && data.pblood));
+        if (complete27) {
+          document.getElementById("paidBannerText").textContent = "有料分が開いています。入力を復元しました。この下の結果から、鑑定文を表示・ダウンロードできます。";
+          var f27 = document.getElementById("form27");
+          f27.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+          if (completeDeep) {
+            document.getElementById("form").dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+          }
+        }
+      }
+    })();
+    </script>
+  </body>
 </html>
