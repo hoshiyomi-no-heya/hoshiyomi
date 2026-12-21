@@ -593,7 +593,7 @@
         <p class="sub">上の「2027年の運勢」とは別の占いです。テーマ（恋愛・仕事・金運・相性）と、言葉の強さを選んで占います。入力した内容から、その場で鑑定文を生成します。入力内容が外部に送信されることはありません。誕生日と血液型は、上のフォームで入力した内容がそのまま入ります（ここで直せば、上のフォームにも反映されます）。入力と、無料分の表示に料金はかかりません。料金がかかるのは、有料版を買うときのみです。</p>
         <div class="scope-box" aria-label="無料と有料の範囲">
           <div class="scope-row"><span class="free-tag">無料</span><p>あなたの本質、テーマの要点、星よみからの指摘（結果のはじめの3つ）</p></div>
-          <div class="scope-row"><span class="paid-tag">有料 ¥2,980</span><p>深掘り鑑定の全9章（これからの進め方、力の出やすい場面と気をつけたい場面、開運アクションなど）と、2027年の運勢の有料版の続き</p></div>
+          <div class="scope-row"><span class="paid-tag">有料 ¥2,980</span><p>深掘り鑑定の全9章（テーマの全体像とこれからの流れ、テーマの深掘り、これからの進め方、力の出やすい場面と気をつけたい場面、開運アクションなど）</p></div>
         </div>
 
         <div class="error" id="error" role="alert"></div>
@@ -1317,7 +1317,6 @@
         '<div><dt>言葉の強さ</dt><dd>' + toneLabel + '</dd></div>' +
         (partner ? '<div><dt>お相手</dt><dd>' + partner.month + '月' + partner.day + '日生まれ（' + partner.zodiac.name + ' × ' + BLOOD[partner.blood].label + '）</dd></div>' : '') +
         '<div><dt>商品</dt><dd>深掘り鑑定（買い切り・全9章）</dd></div>' +
-        '<div><dt>2027年の運勢</dt><dd>有料版（続き）も含まれます</dd></div>' +
         '<div><dt>金額</dt><dd class="amount">¥2,980<small>（税込）</small></dd></div>';
 
       /* ---- 有料セクション（購入の流れ／解放後は全9章の本文） ---- */
@@ -1334,7 +1333,7 @@
         paidSectionHtml =
           '<div class="section">' +
             '<h3><span class="no">4</span>深掘り鑑定（有料） <span class="paid-tag">買い切り ¥2,980・全9章</span></h3>' +
-            '<p>無料部分はここまでです。深掘り鑑定は、決済が終わると自動でこのページに戻り、全文がそのまま表示されます。料金は買い切り¥2,980（1回分）で、テーマ別の深掘り鑑定と、2027年の運勢の有料版（理由の全部・テーマの深掘り・季節ごとの過ごし方）の両方が含まれます。占いごとに別料金はかかりません。流れは次の4段階です。</p>' +
+            '<p>無料部分はここまでです。深掘り鑑定は、決済が終わると自動でこのページに戻り、全文がそのまま表示されます。料金は買い切り¥2,980（1回分）です。流れは次の4段階です。</p>' +
             '<ol class="flow-steps">' +
               '<li class="current"><span class="fs-no">1</span>内容の確認</li>' +
               '<li><span class="fs-no">2</span>購入ボタン</li>' +
